@@ -1,0 +1,6 @@
+{
+  "name": "ចាបហួយ ភ្នំពេញ — ប្រព័ន្ធគ្រប់គ្រងការលក់ចាបហួយ",
+  "description": "ប្រព័ន្ធលក់ចាបហួយអនឡាញ និងគ្រប់គ្រងស្តុក ការបញ្ជាទិញ ចំណាយ និងរបាយការណ៍លក់ពេញលេញសម្រាប់ហាងចាបហួយ។",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
