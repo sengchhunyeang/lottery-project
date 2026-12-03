@@ -62,7 +62,7 @@ export function AdminInventoryPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Stock Table */}
           <div className="lg:col-span-8 space-y-4">
-            <div className="flex items-center gap-1.5 p-1 bg-[#F3F1EC] rounded-lg w-fit">
+            <div className="flex items-center gap-1.5 p-1 bg-hover rounded-lg w-fit">
               {(
                 [
                   { id: 'all', label: `ទាំងអស់ (${products.length})` },
@@ -76,8 +76,8 @@ export function AdminInventoryPage() {
                   onClick={() => setFilter(tab.id)}
                   className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     filter === tab.id
-                      ? 'bg-white text-[#1C1917] shadow-xs'
-                      : 'text-[#57534E] hover:text-[#1C1917]'
+                      ? 'bg-white text-ink shadow-xs'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -85,10 +85,10 @@ export function AdminInventoryPage() {
               ))}
             </div>
 
-            <div className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
+            <div className="bg-white border border-line rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+                  <thead className="bg-page text-xs text-muted border-b border-line">
                     <tr>
                       <th className="px-5 py-3 font-medium">ផលិតផល</th>
                       <th className="px-5 py-3 font-medium text-right">នៅសល់</th>
@@ -97,19 +97,19 @@ export function AdminInventoryPage() {
                       <th className="px-5 py-3 font-medium text-right">បន្ថែមរហ័ស</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0ECE2]">
+                  <tbody className="divide-y divide-tag">
                     {filtered.map((p) => {
                       const health = getStockHealth(p);
                       return (
-                        <tr key={p.id} className="hover:bg-[#FAF9F6]/70">
+                        <tr key={p.id} className="hover:bg-page/70">
                           <td className="px-5 py-3.5">
-                            <p className="font-medium text-[#1C1917]">{p.name}</p>
-                            <p className="text-xs font-mono text-[#78716C]">{p.sku}</p>
+                            <p className="font-medium text-ink">{p.name}</p>
+                            <p className="text-xs font-mono text-muted">{p.sku}</p>
                           </td>
-                          <td className="px-5 py-3.5 text-right font-mono tabular-nums font-bold text-[#1C1917]">
+                          <td className="px-5 py-3.5 text-right font-mono tabular-nums font-bold text-ink">
                             {p.stock}
                           </td>
-                          <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#78716C]">
+                          <td className="px-5 py-3.5 text-right font-mono tabular-nums text-muted">
                             ≤ {p.lowStockThreshold}
                           </td>
                           <td className="px-5 py-3.5 text-xs font-medium">
@@ -131,7 +131,7 @@ export function AdminInventoryPage() {
                                 type="button"
                                 aria-label={`បន្ថែមស្តុក 10 សម្រាប់ ${p.name}`}
                                 onClick={() => adjustStock(p.id, 10, 'បន្ថែមស្តុករហ័ស (+10)')}
-                                className="px-2.5 py-1 text-xs font-mono font-medium bg-[#F3F1EC] hover:bg-[#1C1917] hover:text-white rounded-md transition-colors"
+                                className="px-2.5 py-1 text-xs font-mono font-medium bg-hover hover:bg-ink hover:text-white rounded-md transition-colors"
                               >
                                 +10
                               </button>
@@ -139,7 +139,7 @@ export function AdminInventoryPage() {
                                 type="button"
                                 aria-label={`បន្ថែមស្តុក 25 សម្រាប់ ${p.name}`}
                                 onClick={() => adjustStock(p.id, 25, 'បន្ថែមស្តុករហ័ស (+25)')}
-                                className="px-2.5 py-1 text-xs font-mono font-medium bg-[#F3F1EC] hover:bg-[#1C1917] hover:text-white rounded-md transition-colors"
+                                className="px-2.5 py-1 text-xs font-mono font-medium bg-hover hover:bg-ink hover:text-white rounded-md transition-colors"
                               >
                                 +25
                               </button>
@@ -156,18 +156,18 @@ export function AdminInventoryPage() {
 
           {/* Right Panel: Custom Adjustment + Movement Log */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4">
-              <h2 className="text-base font-bold text-[#1C1917]">កែសម្រួលស្តុកដោយផ្ទាល់</h2>
+            <div className="bg-white border border-line rounded-xl p-6 space-y-4">
+              <h2 className="text-base font-bold text-ink">កែសម្រួលស្តុកដោយផ្ទាល់</h2>
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <label htmlFor="inv-product" className="block text-xs font-medium text-[#57534E]">
+                  <label htmlFor="inv-product" className="block text-xs font-medium text-ink-2">
                     ជ្រើសរើសផលិតផល
                   </label>
                   <select
                     id="inv-product"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                    className="w-full px-3 py-2 text-sm bg-page border border-line rounded-lg"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -178,7 +178,7 @@ export function AdminInventoryPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="inv-qty" className="block text-xs font-medium text-[#57534E]">
+                  <label htmlFor="inv-qty" className="block text-xs font-medium text-ink-2">
                     ចំនួន
                   </label>
                   <input
@@ -187,12 +187,12 @@ export function AdminInventoryPage() {
                     min="1"
                     value={deltaAmount}
                     onChange={(e) => setDeltaAmount(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                    className="w-full px-3 py-2 text-sm font-mono bg-page border border-line rounded-lg"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="inv-reason" className="block text-xs font-medium text-[#57534E]">
+                  <label htmlFor="inv-reason" className="block text-xs font-medium text-ink-2">
                     មូលហេតុ
                   </label>
                   <input
@@ -200,7 +200,7 @@ export function AdminInventoryPage() {
                     type="text"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                    className="w-full px-3 py-2 text-sm bg-page border border-line rounded-lg"
                   />
                 </div>
 
@@ -225,14 +225,14 @@ export function AdminInventoryPage() {
               </div>
             </div>
 
-            <div className="bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-3">
-              <h2 className="text-base font-bold text-[#1C1917]">ប្រវត្តិចលនាស្តុកថ្មីៗ</h2>
-              <ul className="divide-y divide-[#F0ECE2] text-xs">
+            <div className="bg-white border border-line rounded-xl p-6 space-y-3">
+              <h2 className="text-base font-bold text-ink">ប្រវត្តិចលនាស្តុកថ្មីៗ</h2>
+              <ul className="divide-y divide-tag text-xs">
                 {stockMovements.slice(0, 6).map((m) => (
                   <li key={m.id} className="py-2.5 flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-medium text-[#1C1917] truncate">{m.productName}</p>
-                      <p className="text-[#78716C] truncate">{m.reason}</p>
+                      <p className="font-medium text-ink truncate">{m.productName}</p>
+                      <p className="text-muted truncate">{m.reason}</p>
                     </div>
                     <span
                       className={`font-mono tabular-nums font-bold shrink-0 ${

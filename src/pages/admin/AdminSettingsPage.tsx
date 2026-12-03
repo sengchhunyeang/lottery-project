@@ -43,11 +43,11 @@ export function AdminSettingsPage() {
     <AdminLayout title="ការកំណត់ហាង ប្រាក់ និងការដឹកជញ្ជូន" breadcrumb="ការកំណត់">
       <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
         {/* Shop Profile */}
-        <section className="bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#1C1917]">១. ព័ត៌មានហាង</h2>
+        <section className="bg-white border border-line rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-bold text-ink">១. ព័ត៌មានហាង</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="set-name" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-name" className="block text-sm font-medium text-ink">
                 ឈ្មោះហាង
               </label>
               <input
@@ -55,12 +55,12 @@ export function AdminSettingsPage() {
                 type="text"
                 value={shopName}
                 onChange={(e) => setShopName(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-phone" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-phone" className="block text-sm font-medium text-ink">
                 លេខទូរស័ព្ទហាង
               </label>
               <input
@@ -68,12 +68,12 @@ export function AdminSettingsPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-email" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-email" className="block text-sm font-medium text-ink">
                 អ៊ីមែលទំនាក់ទំនង
               </label>
               <input
@@ -81,12 +81,12 @@ export function AdminSettingsPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-hours" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-hours" className="block text-sm font-medium text-ink">
                 ម៉ោងបើកបម្រើ
               </label>
               <input
@@ -94,12 +94,12 @@ export function AdminSettingsPage() {
                 type="text"
                 value={openingHours}
                 onChange={(e) => setOpeningHours(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="sm:col-span-2 space-y-1.5">
-              <label htmlFor="set-tagline" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-tagline" className="block text-sm font-medium text-ink">
                 ពាក្យស្លោកខ្លី
               </label>
               <input
@@ -107,12 +107,12 @@ export function AdminSettingsPage() {
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="sm:col-span-2 space-y-1.5">
-              <label htmlFor="set-addr" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-addr" className="block text-sm font-medium text-ink">
                 អាសយដ្ឋានហាង
               </label>
               <input
@@ -120,25 +120,25 @@ export function AdminSettingsPage() {
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               />
             </div>
           </div>
         </section>
 
         {/* Currency & Delivery */}
-        <section className="bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#1C1917]">២. រូបិយប័ណ្ណ និងការដឹកជញ្ជូន</h2>
+        <section className="bg-white border border-line rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-bold text-ink">២. រូបិយប័ណ្ណ និងការដឹកជញ្ជូន</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="set-currency" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-currency" className="block text-sm font-medium text-ink">
                 រូបិយប័ណ្ណបង្ហាញគោល
               </label>
               <select
                 id="set-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyMode)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               >
                 <option value="KHR">រៀលខ្មែរ (KHR ៛)</option>
                 <option value="USD">ដុល្លារអាមេរិក (USD $)</option>
@@ -146,7 +146,7 @@ export function AdminSettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-rate" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-rate" className="block text-sm font-medium text-ink">
                 អត្រាប្តូរប្រាក់ (១ USD ស្មើប៉ុន្មានរៀល)
               </label>
               <input
@@ -156,12 +156,12 @@ export function AdminSettingsPage() {
                 step="50"
                 value={exchangeRate}
                 onChange={(e) => setExchangeRate(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-del-fee" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-del-fee" className="block text-sm font-medium text-ink">
                 ថ្លៃដឹកជញ្ជូនធម្មតា (រៀល)
               </label>
               <input
@@ -171,12 +171,12 @@ export function AdminSettingsPage() {
                 step="500"
                 value={deliveryFeeKhr}
                 onChange={(e) => setDeliveryFeeKhr(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-free-del" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-free-del" className="block text-sm font-medium text-ink">
                 កម្រិតដឹកជញ្ជូនឥតគិតថ្លៃ (រៀល)
               </label>
               <input
@@ -186,12 +186,12 @@ export function AdminSettingsPage() {
                 step="1000"
                 value={freeDeliveryThresholdKhr}
                 onChange={(e) => setFreeDeliveryThresholdKhr(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="set-low-stock" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="set-low-stock" className="block text-sm font-medium text-ink">
                 កម្រិតជូនដំណឹងស្តុកទាបលំនាំដើម
               </label>
               <input
@@ -200,7 +200,7 @@ export function AdminSettingsPage() {
                 min="1"
                 value={defaultLowStockThreshold}
                 onChange={(e) => setDefaultLowStockThreshold(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
           </div>
@@ -209,7 +209,7 @@ export function AdminSettingsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
           >
             <Save className="w-4 h-4" aria-hidden="true" />
             <span>រក្សាទុកការកំណត់</span>
@@ -218,7 +218,7 @@ export function AdminSettingsPage() {
           <button
             type="button"
             onClick={resetDemoData}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[#57534E] bg-white border border-[#E6E2D8] hover:border-[#1C1917] rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-ink-2 bg-white border border-line hover:border-ink rounded-lg transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>ស្តារទិន្នន័យគំរូដើមឡើងវិញ</span>

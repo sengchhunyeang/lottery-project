@@ -40,7 +40,7 @@ export function AdminOrdersPage() {
     <AdminLayout title="បញ្ជីការបញ្ជាទិញ" breadcrumb="ការបញ្ជាទិញ">
       <div className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-1 p-1 bg-[#F3F1EC] rounded-lg overflow-x-auto w-fit max-w-full">
+          <div className="flex items-center gap-1 p-1 bg-hover rounded-lg overflow-x-auto w-fit max-w-full">
             {STATUS_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -48,8 +48,8 @@ export function AdminOrdersPage() {
                 onClick={() => setStatusFilter(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   statusFilter === tab.id
-                    ? 'bg-white text-[#1C1917] shadow-xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                    ? 'bg-white text-ink shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 {tab.label}
@@ -58,7 +58,7 @@ export function AdminOrdersPage() {
           </div>
 
           <div className="relative w-full lg:w-72">
-            <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <label htmlFor="admin-order-search" className="sr-only">
               ស្វែងរកការបញ្ជាទិញ
             </label>
@@ -68,15 +68,15 @@ export function AdminOrdersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ស្វែងរកកូដ ឈ្មោះ ឬទូរស័ព្ទ..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E6E2D8] rounded-lg focus:outline-none focus:border-[#B4401E]"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-line rounded-lg focus:outline-none focus:border-brand"
             />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
+        <div className="bg-white border border-line rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+              <thead className="bg-page text-xs text-muted border-b border-line">
                 <tr>
                   <th className="px-5 py-3 font-medium">លេខកូដ</th>
                   <th className="px-5 py-3 font-medium">កាលបរិច្ឆេទ</th>
@@ -87,27 +87,27 @@ export function AdminOrdersPage() {
                   <th className="px-5 py-3 font-medium text-right">សកម្មភាព</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2]">
+              <tbody className="divide-y divide-tag">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-10 text-center text-[#78716C]">
+                    <td colSpan={7} className="px-6 py-10 text-center text-muted">
                       មិនមានការបញ្ជាទិញក្នុងប្រភេទនេះទេ។
                     </td>
                   </tr>
                 ) : (
                   filtered.map((o) => (
-                    <tr key={o.id} className="hover:bg-[#FAF9F6]/70">
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#1C1917]">
+                    <tr key={o.id} className="hover:bg-page/70">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-ink">
                         {o.code}
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-[#78716C] whitespace-nowrap">
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted whitespace-nowrap">
                         {o.createdAt.slice(0, 10)}
                       </td>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#1C1917]">{o.customerName}</p>
-                        <p className="text-xs font-mono text-[#78716C]">{o.customerPhone}</p>
+                        <p className="font-medium text-ink">{o.customerName}</p>
+                        <p className="text-xs font-mono text-muted">{o.customerPhone}</p>
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#57534E]">
+                      <td className="px-5 py-3.5 text-xs text-ink-2">
                         {PAYMENT_METHOD_LABELS[o.paymentMethod]}
                       </td>
                       <td className="px-5 py-3.5 text-xs font-medium">
@@ -125,13 +125,13 @@ export function AdminOrdersPage() {
                           {ORDER_STATUS_LABELS[o.status]}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-[#1C1917]">
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-ink">
                         {formatMoney(o.totalKhr, settings.currency, settings.exchangeRate)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <Link
                           to={`/admin/orders/${o.id}`}
-                          className="text-xs font-medium text-[#B4401E] hover:underline whitespace-nowrap"
+                          className="text-xs font-medium text-brand-deep hover:underline whitespace-nowrap"
                         >
                           មើល / ប្តូរស្ថានភាព
                         </Link>

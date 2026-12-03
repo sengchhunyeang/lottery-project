@@ -35,10 +35,10 @@ export function ContactPage() {
   return (
     <PublicLayout>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-10">
-        <div className="space-y-2 pb-6 border-b border-[#E6E2D8]">
-          <p className="text-xs font-medium text-[#78716C]">ទំនាក់ទំនង និងទីតាំងហាង</p>
-          <h1 className="text-3xl font-bold text-[#1C1917]">ទាក់ទងមកកាន់ {settings.shopName}</h1>
-          <p className="text-sm text-[#57534E]">
+        <div className="space-y-2 pb-6 border-b border-line">
+          <p className="text-xs font-medium text-muted">ទំនាក់ទំនង និងទីតាំងហាង</p>
+          <h1 className="text-3xl font-bold text-ink">ទាក់ទងមកកាន់ {settings.shopName}</h1>
+          <p className="text-sm text-ink-2">
             សម្រាប់ការបញ្ជាទិញចំនួនច្រើន កម្មវិធីជួបជុំ ឬសំណួរអំពីការដឹកជញ្ជូន សូមទាក់ទងមកយើងខ្ញុំផ្ទាល់។
           </p>
         </div>
@@ -46,54 +46,54 @@ export function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Contact Details + Delivery Zones */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border border-[#E6E2D8] rounded-2xl p-6 space-y-5">
-              <h2 className="text-base font-bold text-[#1C1917]">ព័ត៌មានទីតាំង</h2>
+            <div className="bg-white border border-line rounded-2xl p-6 space-y-5">
+              <h2 className="text-base font-bold text-ink">ព័ត៌មានទីតាំង</h2>
 
               <div className="space-y-4 text-sm">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#B4401E] mt-1 shrink-0" aria-hidden="true" />
+                  <MapPin className="w-4 h-4 text-brand-deep mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#1C1917]">អាសយដ្ឋាន</p>
-                    <p className="text-[#57534E] mt-0.5">{settings.address}</p>
+                    <p className="font-medium text-ink">អាសយដ្ឋាន</p>
+                    <p className="text-ink-2 mt-0.5">{settings.address}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#B4401E] mt-1 shrink-0" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-brand-deep mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#1C1917]">ទូរស័ព្ទ / Telegram</p>
-                    <p className="text-[#57534E] font-mono mt-0.5">{settings.phone}</p>
+                    <p className="font-medium text-ink">ទូរស័ព្ទ / Telegram</p>
+                    <p className="text-ink-2 font-mono mt-0.5">{settings.phone}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#B4401E] mt-1 shrink-0" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-brand-deep mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#1C1917]">អ៊ីមែល</p>
-                    <p className="text-[#57534E] font-mono mt-0.5">{settings.email}</p>
+                    <p className="font-medium text-ink">អ៊ីមែល</p>
+                    <p className="text-ink-2 font-mono mt-0.5">{settings.email}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#B4401E] mt-1 shrink-0" aria-hidden="true" />
+                  <Clock className="w-4 h-4 text-brand-deep mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#1C1917]">ម៉ោងធ្វើការ</p>
-                    <p className="text-[#57534E] mt-0.5">{settings.openingHours}</p>
+                    <p className="font-medium text-ink">ម៉ោងធ្វើការ</p>
+                    <p className="text-ink-2 mt-0.5">{settings.openingHours}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-[#E6E2D8] rounded-2xl p-6 space-y-3">
-              <h2 className="text-base font-bold text-[#1C1917]">តំបន់ដឹកជញ្ជូនរហ័សនៅភ្នំពេញ</h2>
-              <p className="text-sm text-[#57534E] leading-relaxed">
+            <div className="bg-white border border-line rounded-2xl p-6 space-y-3">
+              <h2 className="text-base font-bold text-ink">តំបន់ដឹកជញ្ជូនរហ័សនៅភ្នំពេញ</h2>
+              <p className="text-sm text-ink-2 leading-relaxed">
                 {settings.deliveryZones.join(' · ')}
               </p>
               {/* Clean architectural stylized location graphic */}
-              <div className="mt-3 rounded-xl border border-[#E6E2D8] bg-[#F3F1EC] p-5 space-y-2">
-                <p className="text-xs font-mono text-[#78716C]">11.5476° N, 104.9225° E</p>
-                <p className="text-sm font-semibold text-[#1C1917]">បឹងកេងកង ១ · រាជធានីភ្នំពេញ</p>
-                <p className="text-xs text-[#57534E]">
+              <div className="mt-3 rounded-xl border border-line bg-hover p-5 space-y-2">
+                <p className="text-xs font-mono text-muted">11.5476° N, 104.9225° E</p>
+                <p className="text-sm font-semibold text-ink">បឹងកេងកង ១ · រាជធានីភ្នំពេញ</p>
+                <p className="text-xs text-ink-2">
                   អាចមកទទួលដោយផ្ទាល់នៅមុខហាង ឬកុម្ម៉ង់ដឹកជញ្ជូនក្នុងរយៈពេល ៣០-៤៥ នាទី។
                 </p>
               </div>
@@ -104,9 +104,9 @@ export function ContactPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="lg:col-span-7 bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-8 space-y-5"
+            className="lg:col-span-7 bg-white border border-line rounded-2xl p-6 sm:p-8 space-y-5"
           >
-            <h2 className="text-lg font-bold text-[#1C1917]">ផ្ញើសារមកកាន់ហាង</h2>
+            <h2 className="text-lg font-bold text-ink">ផ្ញើសារមកកាន់ហាង</h2>
 
             {submitted && (
               <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-sm text-[#15803D]">
@@ -122,7 +122,7 @@ export function ContactPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="contact-name" className="block text-sm font-medium text-[#1C1917]">
+                <label htmlFor="contact-name" className="block text-sm font-medium text-ink">
                   ឈ្មោះរបស់លោកអ្នក *
                 </label>
                 <input
@@ -132,12 +132,12 @@ export function ContactPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="ឧ. វណ្ណា"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg focus:outline-none focus:bg-white focus:border-[#B4401E]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-page border border-line rounded-lg focus:outline-none focus:bg-white focus:border-brand"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="contact-phone" className="block text-sm font-medium text-[#1C1917]">
+                <label htmlFor="contact-phone" className="block text-sm font-medium text-ink">
                   លេខទូរស័ព្ទ *
                 </label>
                 <input
@@ -147,13 +147,13 @@ export function ContactPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="012 345 678"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg focus:outline-none focus:bg-white focus:border-[#B4401E]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-page border border-line rounded-lg focus:outline-none focus:bg-white focus:border-brand"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="contact-subject" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="contact-subject" className="block text-sm font-medium text-ink">
                 ប្រធានបទ
               </label>
               <input
@@ -162,12 +162,12 @@ export function ContactPage() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="ឧ. កុម្ម៉ង់ឈុតជួបជុំសម្រាប់ក្រុមហ៊ុន"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg focus:outline-none focus:bg-white focus:border-[#B4401E]"
+                className="w-full px-3.5 py-2.5 text-sm bg-page border border-line rounded-lg focus:outline-none focus:bg-white focus:border-brand"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="contact-message" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="contact-message" className="block text-sm font-medium text-ink">
                 ខ្លឹមសារសារ *
               </label>
               <textarea
@@ -177,13 +177,13 @@ export function ContactPage() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="សរសេរសំណួរ ឬព័ត៌មានដែលលោកអ្នកត្រូវការ..."
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg focus:outline-none focus:bg-white focus:border-[#B4401E]"
+                className="w-full px-3.5 py-2.5 text-sm bg-page border border-line rounded-lg focus:outline-none focus:bg-white focus:border-brand"
               />
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               <span>ផ្ញើសារទំនាក់ទំនង</span>

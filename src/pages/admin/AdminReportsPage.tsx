@@ -39,7 +39,7 @@ export function AdminReportsPage() {
         <button
           type="button"
           onClick={handleDownloadCsv}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#B4401E] rounded-lg transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-ink hover:bg-brand hover:text-ink rounded-lg transition-colors whitespace-nowrap"
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
           <span>ទាញយក CSV</span>
@@ -49,14 +49,14 @@ export function AdminReportsPage() {
       <div className="space-y-6">
         {/* Daily / Monthly Switcher */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-1 p-1 bg-[#F3F1EC] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-hover rounded-lg">
             <button
               type="button"
               onClick={() => setMode('daily')}
               className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                 mode === 'daily'
-                  ? 'bg-white text-[#1C1917] shadow-xs'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               របាយការណ៍ប្រចាំថ្ងៃ (៧ ថ្ងៃ)
@@ -66,48 +66,48 @@ export function AdminReportsPage() {
               onClick={() => setMode('monthly')}
               className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                 mode === 'monthly'
-                  ? 'bg-white text-[#1C1917] shadow-xs'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               របាយការណ៍ប្រចាំខែ (៦ ខែ)
             </button>
           </div>
-          <p className="text-xs text-[#78716C]">
+          <p className="text-xs text-muted">
             រូបិយប័ណ្ណ៖ {settings.currency} (១ USD = {settings.exchangeRate.toLocaleString('en-US')} ៛)
           </p>
         </div>
 
         {/* Financial KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ចំណូលលក់សរុប</p>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#1C1917]">
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ចំណូលលក់សរុប</p>
+            <p className="text-2xl font-bold font-mono tabular-nums text-ink">
               {formatMoney(summary.revenueKhr, settings.currency, settings.exchangeRate)}
             </p>
-            <p className="text-xs text-[#57534E]">{summary.orderCount} ការបញ្ជាទិញសកម្ម</p>
+            <p className="text-xs text-ink-2">{summary.orderCount} ការបញ្ជាទិញសកម្ម</p>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ថ្លៃដើមទំនិញ (COGS)</p>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#1C1917]">
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ថ្លៃដើមទំនិញ (COGS)</p>
+            <p className="text-2xl font-bold font-mono tabular-nums text-ink">
               {formatMoney(summary.cogsKhr, settings.currency, settings.exchangeRate)}
             </p>
-            <p className="text-xs text-[#57534E]">
+            <p className="text-xs text-ink-2">
               ចំណេញដុល {formatMoney(summary.grossProfitKhr, settings.currency, settings.exchangeRate)}
             </p>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ចំណាយប្រតិបត្តិការ</p>
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ចំណាយប្រតិបត្តិការ</p>
             <p className="text-2xl font-bold font-mono tabular-nums text-[#B45309]">
               {formatMoney(summary.expensesKhr, settings.currency, settings.exchangeRate)}
             </p>
-            <p className="text-xs text-[#57534E]">{expenses.length} កំណត់ត្រាចំណាយ</p>
+            <p className="text-xs text-ink-2">{expenses.length} កំណត់ត្រាចំណាយ</p>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ចំណេញសុទ្ធ</p>
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ចំណេញសុទ្ធ</p>
             <p
               className={`text-2xl font-bold font-mono tabular-nums ${
                 summary.netProfitKhr >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
@@ -115,15 +115,15 @@ export function AdminReportsPage() {
             >
               {formatMoney(summary.netProfitKhr, settings.currency, settings.exchangeRate)}
             </p>
-            <p className="text-xs text-[#57534E]">
+            <p className="text-xs text-ink-2">
               បានបញ្ចប់ {summary.completedOrderCount} / {summary.orderCount} បញ្ជាទិញ
             </p>
           </div>
         </div>
 
         {/* Chart */}
-        <section className="bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#1C1917]">
+        <section className="bg-white border border-line rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-bold text-ink">
             {mode === 'daily'
               ? 'ចំណូល និងចំណាយប្រចាំថ្ងៃ'
               : 'ចំណូល និងចំណាយប្រចាំខែ'}
@@ -136,13 +136,13 @@ export function AdminReportsPage() {
         </section>
 
         {/* Top Products */}
-        <section className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E6E2D8]">
-            <h2 className="text-base font-bold text-[#1C1917]">ផលិតផលលក់ដាច់ជាងគេ</h2>
+        <section className="bg-white border border-line rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-line">
+            <h2 className="text-base font-bold text-ink">ផលិតផលលក់ដាច់ជាងគេ</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+              <thead className="bg-page text-xs text-muted border-b border-line">
                 <tr>
                   <th className="px-6 py-3 font-medium">ផលិតផល</th>
                   <th className="px-6 py-3 font-medium text-right">ចំនួនលក់ចេញ</th>
@@ -150,17 +150,17 @@ export function AdminReportsPage() {
                   <th className="px-6 py-3 font-medium text-right">ចំណេញដុល</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2]">
+              <tbody className="divide-y divide-tag">
                 {topProducts.map((row) => (
-                  <tr key={row.productId} className="hover:bg-[#FAF9F6]/70">
+                  <tr key={row.productId} className="hover:bg-page/70">
                     <td className="px-6 py-3.5">
-                      <p className="font-medium text-[#1C1917]">{row.productName}</p>
-                      <p className="text-xs font-mono text-[#78716C]">{row.sku}</p>
+                      <p className="font-medium text-ink">{row.productName}</p>
+                      <p className="text-xs font-mono text-muted">{row.sku}</p>
                     </td>
-                    <td className="px-6 py-3.5 text-right font-mono tabular-nums text-[#1C1917]">
+                    <td className="px-6 py-3.5 text-right font-mono tabular-nums text-ink">
                       {row.unitsSold}
                     </td>
-                    <td className="px-6 py-3.5 text-right font-mono tabular-nums font-semibold text-[#1C1917]">
+                    <td className="px-6 py-3.5 text-right font-mono tabular-nums font-semibold text-ink">
                       {formatMoney(row.revenueKhr, settings.currency, settings.exchangeRate)}
                     </td>
                     <td className="px-6 py-3.5 text-right font-mono tabular-nums font-semibold text-[#15803D]">

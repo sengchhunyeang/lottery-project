@@ -40,7 +40,7 @@ export function AdminProductsPage() {
       action={
         <Link
           to="/admin/products/new"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>បន្ថែមផលិតផលថ្មី</span>
@@ -51,7 +51,7 @@ export function AdminProductsPage() {
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <label htmlFor="admin-product-search" className="sr-only">
               ស្វែងរកផលិតផល
             </label>
@@ -61,7 +61,7 @@ export function AdminProductsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ស្វែងរកឈ្មោះ ឬលេខកូដ SKU..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E6E2D8] rounded-lg focus:outline-none focus:border-[#B4401E]"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-line rounded-lg focus:outline-none focus:border-brand"
             />
           </div>
 
@@ -72,7 +72,7 @@ export function AdminProductsPage() {
             id="admin-product-category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3.5 py-2 text-sm bg-white border border-[#E6E2D8] rounded-lg focus:outline-none focus:border-[#B4401E]"
+            className="px-3.5 py-2 text-sm bg-white border border-line rounded-lg focus:outline-none focus:border-brand"
           >
             <option value="all">គ្រប់ប្រភេទ ({products.length})</option>
             {categories.map((cat) => (
@@ -84,10 +84,10 @@ export function AdminProductsPage() {
         </div>
 
         {/* Table */}
-        <div className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
+        <div className="bg-white border border-line rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+              <thead className="bg-page text-xs text-muted border-b border-line">
                 <tr>
                   <th className="px-5 py-3 font-medium">ផលិតផល</th>
                   <th className="px-5 py-3 font-medium">ប្រភេទ</th>
@@ -98,10 +98,10 @@ export function AdminProductsPage() {
                   <th className="px-5 py-3 font-medium text-right">សកម្មភាព</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2]">
+              <tbody className="divide-y divide-tag">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-10 text-center text-[#78716C]">
+                    <td colSpan={7} className="px-6 py-10 text-center text-muted">
                       មិនមានផលិតផលត្រូវនឹងការស្វែងរកទេ។
                     </td>
                   </tr>
@@ -109,10 +109,10 @@ export function AdminProductsPage() {
                   filtered.map((p) => {
                     const health = getStockHealth(p);
                     return (
-                      <tr key={p.id} className="hover:bg-[#FAF9F6]/70">
+                      <tr key={p.id} className="hover:bg-page/70">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <div className="w-11 h-9 rounded-md overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] shrink-0">
+                            <div className="w-11 h-9 rounded-md overflow-hidden bg-hover border border-line shrink-0">
                               <ImageWithFallback
                                 src={p.imageUrl}
                                 alt={p.name}
@@ -120,20 +120,20 @@ export function AdminProductsPage() {
                               />
                             </div>
                             <div className="min-w-0">
-                              <p className="font-medium text-[#1C1917] truncate max-w-[240px]">
+                              <p className="font-medium text-ink truncate max-w-[240px]">
                                 {p.name}
                               </p>
-                              <p className="text-xs font-mono text-[#78716C]">{p.sku}</p>
+                              <p className="text-xs font-mono text-muted">{p.sku}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-[#57534E]">
+                        <td className="px-5 py-3.5 text-xs text-ink-2">
                           {categoryMap.get(p.categoryId) ?? '—'}
                         </td>
-                        <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#57534E]">
+                        <td className="px-5 py-3.5 text-right font-mono tabular-nums text-ink-2">
                           {formatMoney(p.costKhr, settings.currency, settings.exchangeRate)}
                         </td>
-                        <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-[#1C1917]">
+                        <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-ink">
                           {formatMoney(p.priceKhr, settings.currency, settings.exchangeRate)}
                         </td>
                         <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold">
@@ -168,7 +168,7 @@ export function AdminProductsPage() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="text-xs text-[#78716C] hover:underline"
+                                className="text-xs text-muted hover:underline"
                               >
                                 បោះបង់
                               </button>
@@ -178,7 +178,7 @@ export function AdminProductsPage() {
                               <Link
                                 to={`/admin/products/${p.id}/edit`}
                                 aria-label={`កែប្រែ ${p.name}`}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[#1C1917] hover:text-[#B4401E]"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-brand-deep"
                               >
                                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>កែប្រែ</span>
@@ -187,7 +187,7 @@ export function AdminProductsPage() {
                                 type="button"
                                 aria-label={`លុប ${p.name}`}
                                 onClick={() => setConfirmDeleteId(p.id)}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[#78716C] hover:text-[#B91C1C]"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-[#B91C1C]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>លុប</span>

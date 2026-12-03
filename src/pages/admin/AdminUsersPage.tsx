@@ -55,9 +55,9 @@ export function AdminUsersPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="lg:col-span-4 bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4"
+            className="lg:col-span-4 bg-white border border-line rounded-xl p-6 space-y-4"
           >
-            <h2 className="text-base font-bold text-[#1C1917]">បន្ថែមបុគ្គលិកថ្មី</h2>
+            <h2 className="text-base font-bold text-ink">បន្ថែមបុគ្គលិកថ្មី</h2>
             {error && (
               <p role="alert" className="text-xs text-[#B91C1C]">
                 {error}
@@ -65,7 +65,7 @@ export function AdminUsersPage() {
             )}
 
             <div className="space-y-1.5">
-              <label htmlFor="staff-name" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="staff-name" className="block text-sm font-medium text-ink">
                 ឈ្មោះពេញ *
               </label>
               <input
@@ -74,12 +74,12 @@ export function AdminUsersPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="ឧ. វ៉ាន់ សុខា"
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="staff-email" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="staff-email" className="block text-sm font-medium text-ink">
                 អ៊ីមែល *
               </label>
               <input
@@ -88,12 +88,12 @@ export function AdminUsersPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@chaphouy-pp.kh"
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="staff-phone" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="staff-phone" className="block text-sm font-medium text-ink">
                 លេខទូរស័ព្ទ
               </label>
               <input
@@ -102,19 +102,19 @@ export function AdminUsersPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="012 345 678"
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="staff-role" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="staff-role" className="block text-sm font-medium text-ink">
                 តួនាទី និងសិទ្ធិ
               </label>
               <select
                 id="staff-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               >
                 {(Object.keys(USER_ROLE_LABELS) as UserRole[]).map((r) => (
                   <option key={r} value={r}>
@@ -126,7 +126,7 @@ export function AdminUsersPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>បន្ថែមបុគ្គលិក</span>
@@ -134,15 +134,15 @@ export function AdminUsersPage() {
           </form>
 
           {/* Staff Table */}
-          <div className="lg:col-span-8 bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#E6E2D8]">
-              <h2 className="text-base font-bold text-[#1C1917]">
+          <div className="lg:col-span-8 bg-white border border-line rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-line">
+              <h2 className="text-base font-bold text-ink">
                 បញ្ជីបុគ្គលិក ({staff.length})
               </h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+                <thead className="bg-page text-xs text-muted border-b border-line">
                   <tr>
                     <th className="px-5 py-3 font-medium">បុគ្គលិក</th>
                     <th className="px-5 py-3 font-medium">តួនាទី</th>
@@ -150,12 +150,12 @@ export function AdminUsersPage() {
                     <th className="px-5 py-3 font-medium text-right">សកម្មភាព</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0ECE2]">
+                <tbody className="divide-y divide-tag">
                   {staff.map((member) => (
-                    <tr key={member.id} className="hover:bg-[#FAF9F6]/70">
+                    <tr key={member.id} className="hover:bg-page/70">
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-[#1C1917]">{member.name}</p>
-                        <p className="text-xs font-mono text-[#78716C]">
+                        <p className="font-semibold text-ink">{member.name}</p>
+                        <p className="text-xs font-mono text-muted">
                           {member.email} · {member.phone}
                         </p>
                       </td>
@@ -166,7 +166,7 @@ export function AdminUsersPage() {
                           onChange={(e) =>
                             updateStaff(member.id, { role: e.target.value as UserRole })
                           }
-                          className="px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E6E2D8] rounded-md"
+                          className="px-2.5 py-1.5 text-xs bg-page border border-line rounded-md"
                         >
                           {(Object.keys(USER_ROLE_LABELS) as UserRole[]).map((r) => (
                             <option key={r} value={r}>
@@ -179,7 +179,7 @@ export function AdminUsersPage() {
                         <button
                           type="button"
                           onClick={() => updateStaff(member.id, { active: !member.active })}
-                          className={member.active ? 'text-[#15803D]' : 'text-[#78716C]'}
+                          className={member.active ? 'text-[#15803D]' : 'text-muted'}
                         >
                           {member.active ? 'សកម្ម (ចុចផ្អាក)' : 'ផ្អាក (ចុចបើក)'}
                         </button>
@@ -189,7 +189,7 @@ export function AdminUsersPage() {
                           type="button"
                           onClick={() => deleteStaff(member.id)}
                           aria-label={`ដកបុគ្គលិក ${member.name}`}
-                          className="p-1.5 text-[#78716C] hover:text-[#B91C1C]"
+                          className="p-1.5 text-muted hover:text-[#B91C1C]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -203,13 +203,13 @@ export function AdminUsersPage() {
         </div>
 
         {/* Permission Matrix */}
-        <section className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E6E2D8]">
-            <h2 className="text-base font-bold text-[#1C1917]">តារាងសិទ្ធិចូលប្រើតាមតួនាទី</h2>
+        <section className="bg-white border border-line rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-line">
+            <h2 className="text-base font-bold text-ink">តារាងសិទ្ធិចូលប្រើតាមតួនាទី</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+              <thead className="bg-page text-xs text-muted border-b border-line">
                 <tr>
                   <th className="px-6 py-3 font-medium">មុខងារប្រព័ន្ធ</th>
                   <th className="px-4 py-3 font-medium text-center">Admin</th>
@@ -218,16 +218,16 @@ export function AdminUsersPage() {
                   <th className="px-4 py-3 font-medium text-center">Delivery</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2]">
+              <tbody className="divide-y divide-tag">
                 {PERMISSION_MATRIX.map((row) => (
                   <tr key={row.module}>
-                    <td className="px-6 py-3 font-medium text-[#1C1917]">{row.module}</td>
+                    <td className="px-6 py-3 font-medium text-ink">{row.module}</td>
                     {(['admin', 'cashier', 'stock_manager', 'delivery'] as const).map((col) => (
                       <td key={col} className="px-4 py-3 text-center">
                         {row[col] ? (
                           <Check className="w-4 h-4 text-[#15803D] mx-auto" aria-label="អនុញ្ញាត" />
                         ) : (
-                          <span className="text-[#D6D0C4]">—</span>
+                          <span className="text-line-strong">—</span>
                         )}
                       </td>
                     ))}

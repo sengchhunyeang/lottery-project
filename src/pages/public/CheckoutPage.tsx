@@ -30,11 +30,11 @@ export function CheckoutPage() {
     return (
       <PublicLayout>
         <section className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-          <h1 className="text-2xl font-bold text-[#1C1917]">មិនមានផលិតផលក្នុងរទេះទិញទេ</h1>
-          <p className="text-sm text-[#57534E]">សូមបន្ថែមចាបហួយចូលរទេះជាមុនសិនមុនពេលបង់ប្រាក់។</p>
+          <h1 className="text-2xl font-bold text-ink">មិនមានផលិតផលក្នុងរទេះទិញទេ</h1>
+          <p className="text-sm text-ink-2">សូមបន្ថែមចាបហួយចូលរទេះជាមុនសិនមុនពេលបង់ប្រាក់។</p>
           <Link
             to="/products"
-            className="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white bg-[#B4401E] rounded-lg"
+            className="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-ink bg-brand rounded-lg"
           >
             ត្រឡប់ទៅបញ្ជីចាបហួយ
           </Link>
@@ -71,24 +71,24 @@ export function CheckoutPage() {
         <div className="mb-6">
           <Link
             to="/cart"
-            className="inline-flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917]"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>ត្រឡប់ទៅរទេះទិញ</span>
           </Link>
         </div>
 
-        <h1 className="text-3xl font-bold text-[#1C1917] mb-8">បង់ប្រាក់ និងបញ្ជាក់ការបញ្ជាទិញ</h1>
+        <h1 className="text-3xl font-bold text-ink mb-8">បង់ប្រាក់ និងបញ្ជាក់ការបញ្ជាទិញ</h1>
 
         <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Customer & Payment Form */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-8 space-y-5">
-              <h2 className="text-lg font-bold text-[#1C1917]">១. ព័ត៌មានអ្នកទទួល និងអាសយដ្ឋាន</h2>
+            <div className="bg-white border border-line rounded-2xl p-6 sm:p-8 space-y-5">
+              <h2 className="text-lg font-bold text-ink">១. ព័ត៌មានអ្នកទទួល និងអាសយដ្ឋាន</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="checkout-name" className="block text-sm font-medium text-[#1C1917]">
+                  <label htmlFor="checkout-name" className="block text-sm font-medium text-ink">
                     ឈ្មោះពេញ *
                   </label>
                   <input
@@ -98,8 +98,8 @@ export function CheckoutPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="ឧ. សុខ ដារ៉ា"
-                    className={`w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border rounded-lg focus:outline-none focus:bg-white ${
-                      errors.customerName ? 'border-[#B91C1C]' : 'border-[#E6E2D8] focus:border-[#B4401E]'
+                    className={`w-full px-3.5 py-2.5 text-sm bg-page border rounded-lg focus:outline-none focus:bg-white ${
+                      errors.customerName ? 'border-[#B91C1C]' : 'border-line focus:border-brand'
                     }`}
                   />
                   {errors.customerName && (
@@ -110,7 +110,7 @@ export function CheckoutPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="checkout-phone" className="block text-sm font-medium text-[#1C1917]">
+                  <label htmlFor="checkout-phone" className="block text-sm font-medium text-ink">
                     លេខទូរស័ព្ទ *
                   </label>
                   <input
@@ -120,8 +120,8 @@ export function CheckoutPage() {
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="ឧ. 012 345 678"
-                    className={`w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border rounded-lg focus:outline-none focus:bg-white ${
-                      errors.customerPhone ? 'border-[#B91C1C]' : 'border-[#E6E2D8] focus:border-[#B4401E]'
+                    className={`w-full px-3.5 py-2.5 text-sm bg-page border rounded-lg focus:outline-none focus:bg-white ${
+                      errors.customerPhone ? 'border-[#B91C1C]' : 'border-line focus:border-brand'
                     }`}
                   />
                   {errors.customerPhone && (
@@ -133,7 +133,7 @@ export function CheckoutPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="checkout-address" className="block text-sm font-medium text-[#1C1917]">
+                <label htmlFor="checkout-address" className="block text-sm font-medium text-ink">
                   អាសយដ្ឋានដឹកជញ្ជូន *
                 </label>
                 <textarea
@@ -143,8 +143,8 @@ export function CheckoutPage() {
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
                   placeholder="ផ្ទះលេខ ផ្លូវ សង្កាត់ ខណ្ឌ..."
-                  className={`w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border rounded-lg focus:outline-none focus:bg-white ${
-                    errors.deliveryAddress ? 'border-[#B91C1C]' : 'border-[#E6E2D8] focus:border-[#B4401E]'
+                  className={`w-full px-3.5 py-2.5 text-sm bg-page border rounded-lg focus:outline-none focus:bg-white ${
+                    errors.deliveryAddress ? 'border-[#B91C1C]' : 'border-line focus:border-brand'
                   }`}
                 />
                 {errors.deliveryAddress && (
@@ -155,7 +155,7 @@ export function CheckoutPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="checkout-note" className="block text-sm font-medium text-[#1C1917]">
+                <label htmlFor="checkout-note" className="block text-sm font-medium text-ink">
                   កំណត់ចំណាំបន្ថែម (ស្រេចចិត្ត)
                 </label>
                 <input
@@ -164,21 +164,21 @@ export function CheckoutPage() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="ឧ. សុំក្រូចឆ្មារបន្ថែម ឬទូរស័ព្ទមុនពេលមកដល់"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg focus:outline-none focus:bg-white focus:border-[#B4401E]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-page border border-line rounded-lg focus:outline-none focus:bg-white focus:border-brand"
                 />
               </div>
             </div>
 
-            <div className="bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-8 space-y-4">
-              <h2 className="text-lg font-bold text-[#1C1917]">២. វិធីសាស្ត្រទូទាត់ប្រាក់</h2>
+            <div className="bg-white border border-line rounded-2xl p-6 sm:p-8 space-y-4">
+              <h2 className="text-lg font-bold text-ink">២. វិធីសាស្ត្រទូទាត់ប្រាក់</h2>
               <div className="space-y-2.5">
                 {(['cod', 'aba_khqr', 'wing'] as PaymentMethod[]).map((method) => (
                   <label
                     key={method}
                     className={`flex items-center justify-between gap-3 p-4 rounded-xl border cursor-pointer transition-colors ${
                       paymentMethod === method
-                        ? 'border-[#B4401E] bg-[#FAF9F6]'
-                        : 'border-[#E6E2D8] hover:border-[#D6D0C4]'
+                        ? 'border-brand bg-page'
+                        : 'border-line hover:border-line-strong'
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -188,13 +188,13 @@ export function CheckoutPage() {
                         value={method}
                         checked={paymentMethod === method}
                         onChange={() => setPaymentMethod(method)}
-                        className="accent-[#B4401E]"
+                        className="accent-brand"
                       />
-                      <span className="text-sm font-medium text-[#1C1917]">
+                      <span className="text-sm font-medium text-ink">
                         {PAYMENT_METHOD_LABELS[method]}
                       </span>
                     </span>
-                    <span className="text-xs text-[#78716C]">
+                    <span className="text-xs text-muted">
                       {method === 'cod' ? 'សុវត្ថិភាព ១០០%' : 'ស្កេនភ្លាមៗ'}
                     </span>
                   </label>
@@ -204,21 +204,21 @@ export function CheckoutPage() {
           </div>
 
           {/* Summary Sidebar */}
-          <aside className="lg:col-span-5 bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-8 space-y-5 lg:sticky lg:top-24">
-            <h2 className="text-lg font-bold text-[#1C1917]">សង្ខេបបញ្ជីទំនិញ</h2>
-            <ul className="divide-y divide-[#F0ECE2] text-sm">
+          <aside className="lg:col-span-5 bg-white border border-line rounded-2xl p-6 sm:p-8 space-y-5 lg:sticky lg:top-24">
+            <h2 className="text-lg font-bold text-ink">សង្ខេបបញ្ជីទំនិញ</h2>
+            <ul className="divide-y divide-tag text-sm">
               {cart.map((item) => {
                 const product = productMap.get(item.productId);
                 if (!product) return null;
                 return (
                   <li key={`${item.productId}-${item.spiceOption}`} className="py-3 flex justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-medium text-[#1C1917] truncate">{product.name}</p>
-                      <p className="text-xs text-[#78716C]">
+                      <p className="font-medium text-ink truncate">{product.name}</p>
+                      <p className="text-xs text-muted">
                         {item.spiceOption} × <span className="font-mono">{item.quantity}</span>
                       </p>
                     </div>
-                    <span className="font-mono tabular-nums font-medium text-[#1C1917] shrink-0">
+                    <span className="font-mono tabular-nums font-medium text-ink shrink-0">
                       {formatMoney(product.priceKhr * item.quantity, settings.currency, settings.exchangeRate)}
                     </span>
                   </li>
@@ -226,24 +226,24 @@ export function CheckoutPage() {
               })}
             </ul>
 
-            <dl className="space-y-2.5 text-sm border-t border-[#E6E2D8] pt-4">
+            <dl className="space-y-2.5 text-sm border-t border-line pt-4">
               <div className="flex justify-between">
-                <dt className="text-[#57534E]">សរុបរង</dt>
-                <dd className="font-mono tabular-nums text-[#1C1917]">
+                <dt className="text-ink-2">សរុបរង</dt>
+                <dd className="font-mono tabular-nums text-ink">
                   {formatMoney(totals.subtotalKhr, settings.currency, settings.exchangeRate)}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#57534E]">ថ្លៃដឹកជញ្ជូន</dt>
-                <dd className="font-mono tabular-nums text-[#1C1917]">
+                <dt className="text-ink-2">ថ្លៃដឹកជញ្ជូន</dt>
+                <dd className="font-mono tabular-nums text-ink">
                   {totals.deliveryFeeKhr === 0
                     ? 'ឥតគិតថ្លៃ'
                     : formatMoney(totals.deliveryFeeKhr, settings.currency, settings.exchangeRate)}
                 </dd>
               </div>
-              <div className="flex justify-between pt-3 border-t border-[#E6E2D8] text-base font-bold">
-                <dt className="text-[#1C1917]">សរុបត្រូវបង់</dt>
-                <dd className="font-mono tabular-nums text-[#B4401E]">
+              <div className="flex justify-between pt-3 border-t border-line text-base font-bold">
+                <dt className="text-ink">សរុបត្រូវបង់</dt>
+                <dd className="font-mono tabular-nums text-brand-deep">
                   {formatMoney(totals.totalKhr, settings.currency, settings.exchangeRate)}
                 </dd>
               </div>
@@ -251,7 +251,7 @@ export function CheckoutPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>បញ្ជាក់ការបញ្ជាទិញ</span>

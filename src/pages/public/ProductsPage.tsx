@@ -46,10 +46,10 @@ export function ProductsPage() {
   return (
     <PublicLayout>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        <div className="space-y-2 pb-8 border-b border-[#E6E2D8]">
-          <p className="text-xs font-medium text-[#78716C]">បញ្ជីផលិតផលទាំងអស់</p>
-          <h1 className="text-3xl font-bold text-[#1C1917]">បញ្ជីចាបហួយ និងឈុតពិសេស</h1>
-          <p className="text-sm text-[#57534E]">
+        <div className="space-y-2 pb-8 border-b border-line">
+          <p className="text-xs font-medium text-muted">បញ្ជីផលិតផលទាំងអស់</p>
+          <h1 className="text-3xl font-bold text-ink">បញ្ជីចាបហួយ និងឈុតពិសេស</h1>
+          <p className="text-sm text-ink-2">
             ជ្រើសរើសមុខម្ហូបដែលលោកអ្នកចូលចិត្ត ពិនិត្យតម្លៃ និងចំនួនស្តុកដែលនៅសល់ក្នុងពេលជាក់ស្ដែង។
           </p>
         </div>
@@ -59,7 +59,7 @@ export function ProductsPage() {
           <div
             role="tablist"
             aria-label="តម្រងប្រភេទចាបហួយ"
-            className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 p-1 bg-[#F3F1EC] rounded-lg w-fit max-w-full"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 p-1 bg-hover rounded-lg w-fit max-w-full"
           >
             <button
               type="button"
@@ -68,8 +68,8 @@ export function ProductsPage() {
               onClick={() => setSelectedCategory('all')}
               className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 selectedCategory === 'all'
-                  ? 'bg-white text-[#1C1917] shadow-xs'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               ទាំងអស់
@@ -83,8 +83,8 @@ export function ProductsPage() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   selectedCategory === cat.id
-                    ? 'bg-white text-[#1C1917] shadow-xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                    ? 'bg-white text-ink shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 {cat.name}
@@ -95,7 +95,7 @@ export function ProductsPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="relative flex-1 sm:w-64">
               <Search
-                className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <label htmlFor="product-search" className="sr-only">
@@ -107,7 +107,7 @@ export function ProductsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ស្វែងរក ចាបអាំង, ចាបចៀន..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E6E2D8] rounded-lg focus:outline-none focus:border-[#B4401E]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-line rounded-lg focus:outline-none focus:border-brand"
               />
             </div>
 
@@ -118,7 +118,7 @@ export function ProductsPage() {
               id="product-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="px-3 py-2 text-sm bg-white border border-[#E6E2D8] rounded-lg focus:outline-none focus:border-[#B4401E]"
+              className="px-3 py-2 text-sm bg-white border border-line rounded-lg focus:outline-none focus:border-brand"
             >
               <option value="featured">តម្រៀប៖ ពេញនិយម</option>
               <option value="price_asc">តម្លៃ៖ ទាប ទៅ ខ្ពស់</option>
@@ -130,9 +130,9 @@ export function ProductsPage() {
 
         {/* Product Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-12 text-center space-y-3">
-            <p className="text-base font-semibold text-[#1C1917]">មិនមានផលិតផលត្រូវនឹងការស្វែងរកទេ</p>
-            <p className="text-sm text-[#57534E]">
+          <div className="bg-white border border-line rounded-xl p-12 text-center space-y-3">
+            <p className="text-base font-semibold text-ink">មិនមានផលិតផលត្រូវនឹងការស្វែងរកទេ</p>
+            <p className="text-sm text-ink-2">
               សូមសាកល្បងពាក្យគន្លឹះផ្សេង ឬជ្រើសរើសប្រភេទទាំងអស់ឡើងវិញ។
             </p>
             <button
@@ -141,7 +141,7 @@ export function ProductsPage() {
                 setSelectedCategory('all');
                 setSearchQuery('');
               }}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#1C1917] rounded-lg hover:bg-[#B4401E] transition-colors"
+              className="px-4 py-2 text-sm font-medium text-white bg-ink rounded-lg hover:bg-brand hover:text-ink transition-colors"
             >
               បង្ហាញផលិតផលទាំងអស់
             </button>

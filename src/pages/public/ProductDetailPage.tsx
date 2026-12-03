@@ -26,13 +26,13 @@ export function ProductDetailPage({ productId }: { productId: string }) {
     return (
       <PublicLayout>
         <section className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-          <h1 className="text-2xl font-bold text-[#1C1917]">រកមិនឃើញផលិតផលនេះទេ</h1>
-          <p className="text-sm text-[#57534E]">
+          <h1 className="text-2xl font-bold text-ink">រកមិនឃើញផលិតផលនេះទេ</h1>
+          <p className="text-sm text-ink-2">
             ផលិតផលដែលលោកអ្នកស្វែងរកអាចត្រូវបានលុប ឬប្តូរទីតាំង។
           </p>
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#B4401E] rounded-lg"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-ink bg-brand rounded-lg"
           >
             ត្រឡប់ទៅបញ្ជីចាបហួយ
           </Link>
@@ -72,7 +72,7 @@ export function ProductDetailPage({ productId }: { productId: string }) {
         <div className="mb-6">
           <Link
             to="/products"
-            className="inline-flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917]"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>ត្រឡប់ទៅបញ្ជីចាបហួយ</span>
@@ -82,24 +82,24 @@ export function ProductDetailPage({ productId }: { productId: string }) {
         {/* Contiguous 2-column Purchase Module */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-7 space-y-4">
-            <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8]">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-hover border border-line">
               <ImageWithFallback
                 src={product.imageUrl}
                 alt={product.name}
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="grid grid-cols-3 gap-4 pt-2 text-xs text-[#57534E]">
-              <div className="p-4 bg-white border border-[#E6E2D8] rounded-xl">
-                <p className="font-semibold text-[#1C1917]">ឯកតា</p>
+            <div className="grid grid-cols-3 gap-4 pt-2 text-xs text-ink-2">
+              <div className="p-4 bg-white border border-line rounded-xl">
+                <p className="font-semibold text-ink">ឯកតា</p>
                 <p className="mt-1">{product.unit}</p>
               </div>
-              <div className="p-4 bg-white border border-[#E6E2D8] rounded-xl">
-                <p className="font-semibold text-[#1C1917]">លេខកូដ SKU</p>
+              <div className="p-4 bg-white border border-line rounded-xl">
+                <p className="font-semibold text-ink">លេខកូដ SKU</p>
                 <p className="mt-1 font-mono">{product.sku}</p>
               </div>
-              <div className="p-4 bg-white border border-[#E6E2D8] rounded-xl">
-                <p className="font-semibold text-[#1C1917]">ដឹកជញ្ជូនឥតគិតថ្លៃ</p>
+              <div className="p-4 bg-white border border-line rounded-xl">
+                <p className="font-semibold text-ink">ដឹកជញ្ជូនឥតគិតថ្លៃ</p>
                 <p className="mt-1 font-mono tabular-nums">
                   ចាប់ពី {formatMoney(settings.freeDeliveryThresholdKhr, settings.currency, settings.exchangeRate)}
                 </p>
@@ -107,35 +107,35 @@ export function ProductDetailPage({ productId }: { productId: string }) {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
+          <div className="lg:col-span-5 bg-white border border-line rounded-2xl p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs text-[#78716C]">
+              <div className="flex items-center gap-2 text-xs text-muted">
                 <span>{categoryName}</span>
                 <span aria-hidden="true">·</span>
                 <span className={`font-medium ${stockColor}`}>
                   {getStockHealthLabel(stockHealth)} ({product.stock} នៅសល់)
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+              <h1 className="text-2xl sm:text-3xl font-bold text-ink leading-snug">
                 {product.name}
               </h1>
             </div>
 
-            <div className="flex items-baseline gap-3 pb-4 border-b border-[#F0ECE2]">
-              <span className="text-2xl font-bold font-mono tabular-nums text-[#1C1917]">
+            <div className="flex items-baseline gap-3 pb-4 border-b border-tag">
+              <span className="text-2xl font-bold font-mono tabular-nums text-ink">
                 {primary}
               </span>
-              <span className="text-sm font-mono tabular-nums text-[#78716C]">
+              <span className="text-sm font-mono tabular-nums text-muted">
                 ({secondary})
               </span>
             </div>
 
-            <p className="text-sm text-[#57534E] leading-relaxed">{product.description}</p>
+            <p className="text-sm text-ink-2 leading-relaxed">{product.description}</p>
 
             {/* Spice / Prep selector */}
             {product.spiceOptions.length > 0 && (
               <div className="space-y-2.5">
-                <p className="text-xs font-semibold text-[#1C1917]">ជ្រើសរើសរសជាតិ / កម្រិតហិរ</p>
+                <p className="text-xs font-semibold text-ink">ជ្រើសរើសរសជាតិ / កម្រិតហិរ</p>
                 <div className="flex flex-wrap gap-2">
                   {product.spiceOptions.map((opt) => (
                     <button
@@ -144,8 +144,8 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                       onClick={() => setSelectedSpice(opt)}
                       className={`px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                         selectedSpice === opt
-                          ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                          : 'bg-[#FAF9F6] text-[#57534E] border-[#E6E2D8] hover:border-[#1C1917]'
+                          ? 'bg-ink text-white border-ink'
+                          : 'bg-page text-ink-2 border-line hover:border-ink'
                       }`}
                     >
                       {opt}
@@ -157,14 +157,14 @@ export function ProductDetailPage({ productId }: { productId: string }) {
 
             {/* Quantity stepper */}
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#1C1917]">ចំនួន</p>
+              <p className="text-xs font-semibold text-ink">ចំនួន</p>
               <div className="flex items-center gap-4">
-                <div className="inline-flex items-center border border-[#E6E2D8] rounded-lg bg-[#FAF9F6]">
+                <div className="inline-flex items-center border border-line rounded-lg bg-page">
                   <button
                     type="button"
                     aria-label="បន្ថយចំនួន"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="p-2.5 text-[#1C1917] hover:bg-[#EFECE5] rounded-l-lg"
+                    className="p-2.5 text-ink hover:bg-soft rounded-l-lg"
                   >
                     <Minus className="w-4 h-4" />
                   </button>
@@ -176,15 +176,15 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                     aria-label="បង្កើនចំនួន"
                     disabled={quantity >= product.stock}
                     onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                    className="p-2.5 text-[#1C1917] hover:bg-[#EFECE5] rounded-r-lg disabled:opacity-40"
+                    className="p-2.5 text-ink hover:bg-soft rounded-r-lg disabled:opacity-40"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
                 </div>
 
-                <span className="text-sm font-mono tabular-nums text-[#57534E]">
+                <span className="text-sm font-mono tabular-nums text-ink-2">
                   សរុប៖{' '}
-                  <strong className="text-[#1C1917]">
+                  <strong className="text-ink">
                     {formatMoney(product.priceKhr * quantity, settings.currency, settings.exchangeRate)}
                   </strong>
                 </span>
@@ -197,7 +197,7 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                 type="button"
                 disabled={stockHealth === 'out_of_stock'}
                 onClick={() => handleAdd(false)}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors disabled:bg-[#E6E2D8] disabled:text-[#78716C] disabled:cursor-not-allowed whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors disabled:bg-line disabled:text-muted disabled:cursor-not-allowed whitespace-nowrap"
               >
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 <span>{stockHealth === 'out_of_stock' ? 'អស់ស្តុកបណ្ដោះអាសន្ន' : 'បញ្ចូលក្នុងរទេះ'}</span>
@@ -206,7 +206,7 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                 <button
                   type="button"
                   onClick={() => handleAdd(true)}
-                  className="px-5 py-3 text-sm font-semibold text-[#1C1917] bg-[#F3F1EC] hover:bg-[#E6E2D8] rounded-lg transition-colors whitespace-nowrap"
+                  className="px-5 py-3 text-sm font-semibold text-ink bg-hover hover:bg-line rounded-lg transition-colors whitespace-nowrap"
                 >
                   ទិញឥឡូវនេះ
                 </button>
@@ -216,8 +216,8 @@ export function ProductDetailPage({ productId }: { productId: string }) {
         </div>
 
         {/* Related Products */}
-        <div className="mt-16 pt-12 border-t border-[#E6E2D8]">
-          <h2 className="text-xl font-bold text-[#1C1917] mb-6">មុខម្ហូបផ្សេងទៀតដែលគួរសាក</h2>
+        <div className="mt-16 pt-12 border-t border-line">
+          <h2 className="text-xl font-bold text-ink mb-6">មុខម្ហូបផ្សេងទៀតដែលគួរសាក</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {related.map((item) => (
               <ProductCard

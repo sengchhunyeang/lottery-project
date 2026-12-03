@@ -31,8 +31,8 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
       : 'text-[#15803D]';
 
   return (
-    <article className="group flex flex-col bg-white border border-[#E6E2D8] rounded-xl overflow-hidden transition-transform duration-150 hover:-translate-y-0.5">
-      <Link to={`/products/${product.id}`} className="block aspect-[4/3] bg-[#F3F1EC] overflow-hidden">
+    <article className="group flex flex-col bg-white border border-line rounded-xl overflow-hidden transition-transform duration-150 hover:-translate-y-0.5">
+      <Link to={`/products/${product.id}`} className="block aspect-[4/3] bg-hover overflow-hidden">
         <ImageWithFallback
           src={product.imageUrl}
           alt={product.name}
@@ -42,7 +42,7 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
 
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs text-[#78716C]">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <span>{categoryName}</span>
             <span aria-hidden="true">·</span>
             <span className={stockTextClass}>
@@ -53,20 +53,20 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
 
           <Link
             to={`/products/${product.id}`}
-            className="block text-base font-semibold text-[#1C1917] hover:text-[#B4401E] transition-colors leading-snug"
+            className="block text-base font-semibold text-ink hover:text-brand-deep transition-colors leading-snug"
           >
             {product.name}
           </Link>
 
-          <p className="text-xs text-[#78716C]">{product.unit}</p>
+          <p className="text-xs text-muted">{product.unit}</p>
         </div>
 
-        <div className="flex items-end justify-between gap-3 pt-2 border-t border-[#F0ECE2]">
+        <div className="flex items-end justify-between gap-3 pt-2 border-t border-tag">
           <div>
-            <p className="text-base font-bold tabular-nums text-[#1C1917]">
+            <p className="text-base font-bold tabular-nums text-ink">
               {primary}
             </p>
-            <p className="text-xs font-mono tabular-nums text-[#78716C]">{secondary}</p>
+            <p className="text-xs font-mono tabular-nums text-muted">{secondary}</p>
           </div>
 
           <button
@@ -74,7 +74,7 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
             disabled={stockHealth === 'out_of_stock'}
             onClick={() => addToCart(product.id, 1)}
             aria-label={`បញ្ចូល ${product.name} ក្នុងរទេះ`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 bg-[#1C1917] text-white hover:bg-[#B4401E] disabled:bg-[#E6E2D8] disabled:text-[#78716C] disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 bg-ink text-white hover:bg-brand hover:text-ink disabled:bg-line disabled:text-muted disabled:cursor-not-allowed"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{stockHealth === 'out_of_stock' ? 'អស់ស្តុក' : 'បន្ថែម'}</span>

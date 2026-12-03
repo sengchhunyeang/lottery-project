@@ -31,7 +31,7 @@ export function AdminDashboardPage() {
       action={
         <Link
           to="/admin/products/new"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>បន្ថែមផលិតផល</span>
@@ -41,19 +41,19 @@ export function AdminDashboardPage() {
       <div className="space-y-8">
         {/* 4 KPI Summary Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">លក់ថ្ងៃនេះ</p>
-            <p className="text-2xl font-bold tabular-nums text-[#1C1917]">
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">លក់ថ្ងៃនេះ</p>
+            <p className="text-2xl font-bold tabular-nums text-ink">
               {formatMoney(todaySalesKhr, settings.currency, settings.exchangeRate)}
             </p>
-            <p className="text-xs text-[#57534E] tabular-nums">
+            <p className="text-xs text-ink-2 tabular-nums">
               ចំណូលសរុប {formatMoney(financials.revenueKhr, settings.currency, settings.exchangeRate)}
             </p>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ការបញ្ជាទិញថ្ងៃនេះ</p>
-            <p className="text-2xl font-bold tabular-nums text-[#1C1917]">
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ការបញ្ជាទិញថ្ងៃនេះ</p>
+            <p className="text-2xl font-bold tabular-nums text-ink">
               {todayOrders.length}
             </p>
             <p className="text-xs text-[#B45309]">
@@ -61,8 +61,8 @@ export function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ស្តុកជិតអស់ / អស់ស្តុក</p>
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ស្តុកជិតអស់ / អស់ស្តុក</p>
             <p
               className={`text-2xl font-bold tabular-nums ${
                 lowStockProducts.length > 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
@@ -70,13 +70,13 @@ export function AdminDashboardPage() {
             >
               {lowStockProducts.length}
             </p>
-            <p className="text-xs text-[#57534E]">
+            <p className="text-xs text-ink-2">
               ក្នុងចំណោមផលិតផល {products.length} មុខ
             </p>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 space-y-1">
-            <p className="text-xs text-[#78716C]">ចំណេញសុទ្ធសរុប</p>
+          <div className="bg-white border border-line rounded-xl p-5 space-y-1">
+            <p className="text-xs text-muted">ចំណេញសុទ្ធសរុប</p>
             <p
               className={`text-2xl font-bold tabular-nums ${
                 financials.netProfitKhr >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
@@ -84,7 +84,7 @@ export function AdminDashboardPage() {
             >
               {formatMoney(financials.netProfitKhr, settings.currency, settings.exchangeRate)}
             </p>
-            <p className="text-xs text-[#57534E] tabular-nums">
+            <p className="text-xs text-ink-2 tabular-nums">
               ចំណាយសរុប {formatMoney(financials.expensesKhr, settings.currency, settings.exchangeRate)}
             </p>
           </div>
@@ -92,19 +92,19 @@ export function AdminDashboardPage() {
 
         {/* Chart + Low Stock Alerts */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-8 bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4">
+          <section className="lg:col-span-8 bg-white border border-line rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h2 className="text-base font-bold text-[#1C1917]">
+                <h2 className="text-base font-bold text-ink">
                   និន្នាការចំណូលលក់ និងចំណាយ (៧ ថ្ងៃចុងក្រោយ)
                 </h2>
-                <p className="text-xs text-[#78716C] mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   ទិន្នន័យធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិពីការបញ្ជាទិញ និងចំណាយ
                 </p>
               </div>
               <Link
                 to="/admin/reports"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#B4401E] hover:underline whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand-deep hover:underline whitespace-nowrap shrink-0"
               >
                 <span>របាយការណ៍លម្អិត</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -117,12 +117,12 @@ export function AdminDashboardPage() {
             />
           </section>
 
-          <section className="lg:col-span-4 bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4">
+          <section className="lg:col-span-4 bg-white border border-line rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#1C1917]">ជូនដំណឹងស្តុកជិតអស់</h2>
+              <h2 className="text-base font-bold text-ink">ជូនដំណឹងស្តុកជិតអស់</h2>
               <Link
                 to="/admin/inventory"
-                className="text-xs font-medium text-[#B4401E] hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-brand-deep hover:underline whitespace-nowrap"
               >
                 គ្រប់គ្រងស្តុក
               </Link>
@@ -133,14 +133,14 @@ export function AdminDashboardPage() {
                 ផលិតផលទាំងអស់មានស្តុកគ្រប់គ្រាន់ល្អ។
               </p>
             ) : (
-              <ul className="divide-y divide-[#F0ECE2]">
+              <ul className="divide-y divide-tag">
                 {lowStockProducts.map((p) => {
                   const health = getStockHealth(p);
                   return (
                     <li key={p.id} className="py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#1C1917] truncate">{p.name}</p>
-                        <p className="text-xs text-[#78716C] font-mono">{p.sku}</p>
+                        <p className="text-sm font-medium text-ink truncate">{p.name}</p>
+                        <p className="text-xs text-muted font-mono">{p.sku}</p>
                       </div>
                       <div className="text-right shrink-0">
                         <p
@@ -150,7 +150,7 @@ export function AdminDashboardPage() {
                         >
                           {p.stock}
                         </p>
-                        <p className="text-[11px] text-[#78716C]">{getStockHealthLabel(health)}</p>
+                        <p className="text-[11px] text-muted">{getStockHealthLabel(health)}</p>
                       </div>
                     </li>
                   );
@@ -161,19 +161,19 @@ export function AdminDashboardPage() {
         </div>
 
         {/* Recent Orders Table */}
-        <section className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E6E2D8] flex items-center justify-between gap-4">
-            <h2 className="text-base font-bold text-[#1C1917]">ការបញ្ជាទិញថ្មីៗ</h2>
+        <section className="bg-white border border-line rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-line flex items-center justify-between gap-4">
+            <h2 className="text-base font-bold text-ink">ការបញ្ជាទិញថ្មីៗ</h2>
             <Link
               to="/admin/orders"
-              className="text-xs font-medium text-[#B4401E] hover:underline whitespace-nowrap"
+              className="text-xs font-medium text-brand-deep hover:underline whitespace-nowrap"
             >
               មើលទាំងអស់ ({orders.length})
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+              <thead className="bg-page text-xs text-muted border-b border-line">
                 <tr>
                   <th className="px-6 py-3 font-medium">លេខកូដ</th>
                   <th className="px-6 py-3 font-medium">អតិថិជន</th>
@@ -183,15 +183,15 @@ export function AdminDashboardPage() {
                   <th className="px-6 py-3 font-medium text-right">សកម្មភាព</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2]">
+              <tbody className="divide-y divide-tag">
                 {orders.slice(0, 6).map((order) => (
-                  <tr key={order.id} className="hover:bg-[#FAF9F6]/70">
-                    <td className="px-6 py-3.5 font-mono text-xs font-semibold text-[#1C1917]">
+                  <tr key={order.id} className="hover:bg-page/70">
+                    <td className="px-6 py-3.5 font-mono text-xs font-semibold text-ink">
                       {order.code}
                     </td>
                     <td className="px-6 py-3.5">
-                      <p className="font-medium text-[#1C1917]">{order.customerName}</p>
-                      <p className="text-xs font-mono text-[#78716C]">{order.customerPhone}</p>
+                      <p className="font-medium text-ink">{order.customerName}</p>
+                      <p className="text-xs font-mono text-muted">{order.customerPhone}</p>
                     </td>
                     <td className="px-6 py-3.5 text-xs font-medium">
                       <span
@@ -208,16 +208,16 @@ export function AdminDashboardPage() {
                         {ORDER_STATUS_LABELS[order.status]}
                       </span>
                     </td>
-                    <td className="px-6 py-3.5 text-right font-mono tabular-nums text-[#57534E]">
+                    <td className="px-6 py-3.5 text-right font-mono tabular-nums text-ink-2">
                       {order.items.reduce((s, i) => s + i.quantity, 0)}
                     </td>
-                    <td className="px-6 py-3.5 text-right font-mono tabular-nums font-semibold text-[#1C1917]">
+                    <td className="px-6 py-3.5 text-right font-mono tabular-nums font-semibold text-ink">
                       {formatMoney(order.totalKhr, settings.currency, settings.exchangeRate)}
                     </td>
                     <td className="px-6 py-3.5 text-right">
                       <Link
                         to={`/admin/orders/${order.id}`}
-                        className="text-xs font-medium text-[#B4401E] hover:underline whitespace-nowrap"
+                        className="text-xs font-medium text-brand-deep hover:underline whitespace-nowrap"
                       >
                         មើលលម្អិត
                       </Link>

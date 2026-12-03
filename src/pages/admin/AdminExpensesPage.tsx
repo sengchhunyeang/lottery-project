@@ -49,9 +49,9 @@ export function AdminExpensesPage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="lg:col-span-4 bg-white border border-[#E6E2D8] rounded-xl p-6 space-y-4"
+          className="lg:col-span-4 bg-white border border-line rounded-xl p-6 space-y-4"
         >
-          <h2 className="text-base font-bold text-[#1C1917]">កត់ត្រាចំណាយថ្មី</h2>
+          <h2 className="text-base font-bold text-ink">កត់ត្រាចំណាយថ្មី</h2>
           {error && (
             <p role="alert" className="text-xs text-[#B91C1C]">
               {error}
@@ -59,7 +59,7 @@ export function AdminExpensesPage() {
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="exp-title" className="block text-sm font-medium text-[#1C1917]">
+            <label htmlFor="exp-title" className="block text-sm font-medium text-ink">
               ចំណងជើងចំណាយ *
             </label>
             <input
@@ -68,19 +68,19 @@ export function AdminExpensesPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="ឧ. ទិញធ្យូងអាំង ២ ការ៉ុង"
-              className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg focus:outline-none focus:bg-white focus:border-[#B4401E]"
+              className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg focus:outline-none focus:bg-white focus:border-brand"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="exp-cat" className="block text-sm font-medium text-[#1C1917]">
+            <label htmlFor="exp-cat" className="block text-sm font-medium text-ink">
               ប្រភេទចំណាយ
             </label>
             <select
               id="exp-cat"
               value={category}
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+              className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
             >
               {(Object.keys(EXPENSE_CATEGORY_LABELS) as ExpenseCategory[]).map((cat) => (
                 <option key={cat} value={cat}>
@@ -92,7 +92,7 @@ export function AdminExpensesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="exp-amount" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="exp-amount" className="block text-sm font-medium text-ink">
                 ទឹកប្រាក់ (៛) *
               </label>
               <input
@@ -103,12 +103,12 @@ export function AdminExpensesPage() {
                 value={amountKhr}
                 onChange={(e) => setAmountKhr(e.target.value)}
                 placeholder="40000"
-                className="w-full px-3 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="exp-date" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="exp-date" className="block text-sm font-medium text-ink">
                 កាលបរិច្ឆេទ
               </label>
               <input
@@ -116,13 +116,13 @@ export function AdminExpensesPage() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="w-full px-3 py-2 text-sm font-mono bg-page border border-line rounded-lg"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="exp-note" className="block text-sm font-medium text-[#1C1917]">
+            <label htmlFor="exp-note" className="block text-sm font-medium text-ink">
               កំណត់ចំណាំ
             </label>
             <input
@@ -131,13 +131,13 @@ export function AdminExpensesPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="ព័ត៌មានបន្ថែម..."
-              className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+              className="w-full px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>កត់ត្រាចំណាយ</span>
@@ -146,10 +146,10 @@ export function AdminExpensesPage() {
 
         {/* Expense Table */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="bg-white border border-[#E6E2D8] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-white border border-line rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs text-[#78716C]">សរុបចំណាយតាមតម្រង</p>
-              <p className="text-2xl font-bold font-mono tabular-nums text-[#1C1917]">
+              <p className="text-xs text-muted">សរុបចំណាយតាមតម្រង</p>
+              <p className="text-2xl font-bold font-mono tabular-nums text-ink">
                 {formatMoney(totalFilteredKhr, settings.currency, settings.exchangeRate)}
               </p>
             </div>
@@ -161,7 +161,7 @@ export function AdminExpensesPage() {
                 id="exp-filter"
                 value={filterCat}
                 onChange={(e) => setFilterCat(e.target.value as 'all' | ExpenseCategory)}
-                className="px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2D8] rounded-lg"
+                className="px-3.5 py-2 text-sm bg-page border border-line rounded-lg"
               >
                 <option value="all">គ្រប់ប្រភេទចំណាយ ({expenses.length})</option>
                 {(Object.keys(EXPENSE_CATEGORY_LABELS) as ExpenseCategory[]).map((cat) => (
@@ -173,10 +173,10 @@ export function AdminExpensesPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-[#E6E2D8] rounded-xl overflow-hidden">
+          <div className="bg-white border border-line rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAF9F6] text-xs text-[#78716C] border-b border-[#E6E2D8]">
+                <thead className="bg-page text-xs text-muted border-b border-line">
                   <tr>
                     <th className="px-5 py-3 font-medium">កាលបរិច្ឆេទ</th>
                     <th className="px-5 py-3 font-medium">ចំណាយ</th>
@@ -185,20 +185,20 @@ export function AdminExpensesPage() {
                     <th className="px-5 py-3 font-medium text-right">លុប</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0ECE2]">
+                <tbody className="divide-y divide-tag">
                   {filtered.map((exp) => (
-                    <tr key={exp.id} className="hover:bg-[#FAF9F6]/70">
-                      <td className="px-5 py-3.5 font-mono text-xs text-[#78716C] whitespace-nowrap">
+                    <tr key={exp.id} className="hover:bg-page/70">
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted whitespace-nowrap">
                         {exp.date}
                       </td>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#1C1917]">{exp.title}</p>
-                        {exp.note && <p className="text-xs text-[#78716C]">{exp.note}</p>}
+                        <p className="font-medium text-ink">{exp.title}</p>
+                        {exp.note && <p className="text-xs text-muted">{exp.note}</p>}
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#57534E]">
+                      <td className="px-5 py-3.5 text-xs text-ink-2">
                         {EXPENSE_CATEGORY_LABELS[exp.category]}
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-[#1C1917]">
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-ink">
                         {formatMoney(exp.amountKhr, settings.currency, settings.exchangeRate)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
@@ -206,7 +206,7 @@ export function AdminExpensesPage() {
                           type="button"
                           onClick={() => deleteExpense(exp.id)}
                           aria-label={`លុបចំណាយ ${exp.title}`}
-                          className="p-1.5 text-[#78716C] hover:text-[#B91C1C]"
+                          className="p-1.5 text-muted hover:text-[#B91C1C]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

@@ -1,17 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Kantumruy Pro", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Kantumruy Pro", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Khmer OS Battambang", "Battambang", "Khmer OS", "Khmer UI", Arial, sans-serif;
+  --font-display: "Khmer OS Battambang", "Battambang", "Khmer OS", "Khmer UI", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand palette: change these to re-colour the whole system */
+  --color-brand: #7FBA00;        /* Green - main: buttons, key shapes, chart series 1 */
+  --color-brand-hover: #6FA300;  /* Green, pressed/hover */
+  --color-brand-deep: #3F6100;   /* Dark green for brand-coloured TEXT (bright green text is unreadable) */
+  --color-orange: #F25022;       /* Accent 1 - attention, highlight numbers */
+  --color-blue: #00A4EF;         /* Accent 2 - chart series 2, info */
+  --color-yellow: #FFB900;       /* Accent 3 - tags, small callouts */
+  --color-gray: #737373;         /* Brand gray */
+
+  /* Neutrals */
+  --color-ink: #1F2328;          /* Main text; also text on green */
+  --color-ink-2: #555B66;        /* Secondary text */
+  --color-muted: #737373;        /* Labels, captions */
+  --color-faint: #9AA1AB;        /* Disabled */
+  --color-line-strong: #C4C9D0;  /* Strong borders */
+  --color-line: #E1E4E8;         /* Borders, dividers */
+  --color-soft: #EBEDEF;         /* Soft surfaces */
+  --color-tag: #EEF0F2;          /* Tag / badge background */
+  --color-hover: #ECEEF0;        /* Hover rows, table headers */
+  --color-page: #F3F3F3;         /* Page background */
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: #1C1917;
-    background-color: #FAF9F6;
+    line-height: 1.7;
+    color: var(--color-ink);
+    background-color: var(--color-page);
   }
 
   h1, h2, h3, h4 {

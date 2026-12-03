@@ -58,16 +58,16 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-[#E6E2D8]">
-      <div className="h-16 px-5 flex items-center justify-between border-b border-[#E6E2D8]">
-        <Link to="/admin" className="font-bold text-base text-[#1C1917] whitespace-nowrap truncate">
+    <div className="flex flex-col h-full bg-white border-r border-line">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-line">
+        <Link to="/admin" className="font-bold text-base text-ink whitespace-nowrap truncate">
           {settings.shopName}
         </Link>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="បិទរបារចំហៀង"
-          className="lg:hidden p-1.5 text-[#57534E] hover:text-[#1C1917]"
+          className="lg:hidden p-1.5 text-ink-2 hover:text-ink"
         >
           <X className="w-5 h-5" />
         </button>
@@ -84,19 +84,19 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-[#F3F1EC] text-[#1C1917]'
-                  : 'text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#1C1917]'
+                  ? 'bg-hover text-ink'
+                  : 'text-ink-2 hover:bg-page hover:text-ink'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${active ? 'text-[#B4401E]' : 'text-[#78716C]'}`}
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-brand-deep' : 'text-muted'}`}
                   aria-hidden="true"
                 />
                 <span className="truncate">{item.label}</span>
               </span>
               {typeof item.count === 'number' && item.count > 0 && (
-                <span className="text-xs font-mono tabular-nums text-[#B4401E] font-semibold">
+                <span className="text-xs font-mono tabular-nums text-brand-deep font-semibold">
                   {item.count}
                 </span>
               )}
@@ -105,19 +105,19 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
         })}
       </nav>
 
-      <div className="p-4 border-t border-[#E6E2D8] space-y-3">
+      <div className="p-4 border-t border-line space-y-3">
         <div className="px-2">
-          <p className="text-sm font-semibold text-[#1C1917] truncate">
+          <p className="text-sm font-semibold text-ink truncate">
             {adminSession?.name ?? 'អ្នកលក់'}
           </p>
-          <p className="text-xs text-[#78716C] truncate">
+          <p className="text-xs text-muted truncate">
             {adminSession ? USER_ROLE_LABELS[adminSession.role] : ''}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             to="/"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[#57534E] bg-[#FAF9F6] hover:bg-[#EFECE5] border border-[#E6E2D8] rounded-lg transition-colors whitespace-nowrap"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-ink-2 bg-page hover:bg-soft border border-line rounded-lg transition-colors whitespace-nowrap"
           >
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             <span>ហាងសាធារណៈ</span>
@@ -126,7 +126,7 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
             type="button"
             onClick={handleLogout}
             aria-label="ចាកចេញពីប្រព័ន្ធ"
-            className="inline-flex items-center justify-center p-2 text-[#57534E] hover:text-[#B91C1C] bg-[#FAF9F6] hover:bg-[#FEF2F2] border border-[#E6E2D8] rounded-lg transition-colors"
+            className="inline-flex items-center justify-center p-2 text-ink-2 hover:text-[#B91C1C] bg-page hover:bg-[#FEF2F2] border border-line rounded-lg transition-colors"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -136,7 +136,7 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] flex">
+    <div className="min-h-screen bg-page text-ink flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
@@ -157,21 +157,21 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
 
       {/* Main workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-[#E6E2D8] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-line px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="បើកម៉ឺនុយគ្រប់គ្រង"
-              className="lg:hidden p-2 -ml-2 text-[#57534E] hover:text-[#1C1917] rounded-lg"
+              className="lg:hidden p-2 -ml-2 text-ink-2 hover:text-ink rounded-lg"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <p className="text-xs text-[#78716C] truncate">
+              <p className="text-xs text-muted truncate">
                 អ្នកលក់ / {breadcrumb ?? title}
               </p>
-              <h1 className="text-base sm:text-lg font-bold text-[#1C1917] truncate leading-tight">
+              <h1 className="text-base sm:text-lg font-bold text-ink truncate leading-tight">
                 {title}
               </h1>
             </div>
@@ -195,8 +195,8 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
                 t.tone === 'error'
                   ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
                   : t.tone === 'info'
-                  ? 'bg-white border-[#E6E2D8] text-[#1C1917]'
-                  : 'bg-[#1C1917] border-[#1C1917] text-white'
+                  ? 'bg-white border-line text-ink'
+                  : 'bg-ink border-ink text-white'
               }`}
             >
               <span>{t.message}</span>

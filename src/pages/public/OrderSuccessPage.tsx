@@ -23,10 +23,10 @@ export function OrderSuccessPage({ orderCode }: { orderCode: string }) {
     return (
       <PublicLayout>
         <section className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4">
-          <h1 className="text-2xl font-bold text-[#1C1917]">រកមិនឃើញលេខកូដការបញ្ជាទិញនេះទេ</h1>
+          <h1 className="text-2xl font-bold text-ink">រកមិនឃើញលេខកូដការបញ្ជាទិញនេះទេ</h1>
           <Link
             to="/track-order"
-            className="inline-flex px-5 py-2.5 text-sm font-semibold text-white bg-[#B4401E] rounded-lg"
+            className="inline-flex px-5 py-2.5 text-sm font-semibold text-ink bg-brand rounded-lg"
           >
             ស្វែងរកក្នុងទំព័រតាមដាន
           </Link>
@@ -38,28 +38,28 @@ export function OrderSuccessPage({ orderCode }: { orderCode: string }) {
   return (
     <PublicLayout>
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
-        <div className="bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-10 space-y-8">
+        <div className="bg-white border border-line rounded-2xl p-6 sm:p-10 space-y-8">
           <div className="space-y-3 text-center">
             <CheckCircle2 className="w-12 h-12 text-[#15803D] mx-auto" aria-hidden="true" />
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-ink">
               បញ្ជាក់ការបញ្ជាទិញបានជោគជ័យ
             </h1>
-            <p className="text-sm text-[#57534E]">
+            <p className="text-sm text-ink-2">
               អរគុណលោកអ្នក {order.customerName}! ហាងកំពុងពិនិត្យ និងរៀបចំអាហារជូនលោកអ្នក។
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-[#FAF9F6] border border-[#E6E2D8] rounded-xl">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-page border border-line rounded-xl">
             <div>
-              <p className="text-xs text-[#78716C]">លេខកូដតាមដានការបញ្ជាទិញ</p>
-              <p className="text-xl font-bold font-mono tabular-nums text-[#1C1917] mt-0.5">
+              <p className="text-xs text-muted">លេខកូដតាមដានការបញ្ជាទិញ</p>
+              <p className="text-xl font-bold font-mono tabular-nums text-ink mt-0.5">
                 {order.code}
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1C1917] bg-white border border-[#E6E2D8] hover:border-[#1C1917] rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-ink bg-white border border-line hover:border-ink rounded-lg transition-colors"
             >
               <Copy className="w-3.5 h-3.5" aria-hidden="true" />
               <span>ចម្លងលេខកូដ</span>
@@ -68,13 +68,13 @@ export function OrderSuccessPage({ orderCode }: { orderCode: string }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-xs text-[#78716C]">អតិថិជន</p>
-              <p className="font-medium text-[#1C1917] mt-0.5">{order.customerName}</p>
-              <p className="text-[#57534E] font-mono text-xs mt-0.5">{order.customerPhone}</p>
+              <p className="text-xs text-muted">អតិថិជន</p>
+              <p className="font-medium text-ink mt-0.5">{order.customerName}</p>
+              <p className="text-ink-2 font-mono text-xs mt-0.5">{order.customerPhone}</p>
             </div>
             <div>
-              <p className="text-xs text-[#78716C]">វិធីបង់ប្រាក់ និងស្ថានភាព</p>
-              <p className="font-medium text-[#1C1917] mt-0.5">
+              <p className="text-xs text-muted">វិធីបង់ប្រាក់ និងស្ថានភាព</p>
+              <p className="font-medium text-ink mt-0.5">
                 {PAYMENT_METHOD_LABELS[order.paymentMethod]}
               </p>
               <p className="text-xs text-[#B45309] font-medium mt-0.5">
@@ -82,19 +82,19 @@ export function OrderSuccessPage({ orderCode }: { orderCode: string }) {
               </p>
             </div>
             <div className="sm:col-span-2">
-              <p className="text-xs text-[#78716C]">អាសយដ្ឋានដឹកជញ្ជូន</p>
-              <p className="text-[#1C1917] mt-0.5">{order.deliveryAddress}</p>
+              <p className="text-xs text-muted">អាសយដ្ឋានដឹកជញ្ជូន</p>
+              <p className="text-ink mt-0.5">{order.deliveryAddress}</p>
             </div>
           </div>
 
-          <div className="border-t border-[#E6E2D8] pt-5 space-y-3">
-            <h2 className="text-sm font-semibold text-[#1C1917]">បញ្ជីមុខម្ហូប</h2>
-            <ul className="divide-y divide-[#F0ECE2] text-sm">
+          <div className="border-t border-line pt-5 space-y-3">
+            <h2 className="text-sm font-semibold text-ink">បញ្ជីមុខម្ហូប</h2>
+            <ul className="divide-y divide-tag text-sm">
               {order.items.map((item, idx) => (
                 <li key={`${item.productId}-${idx}`} className="py-2.5 flex justify-between gap-4">
                   <span>
                     {item.productName}{' '}
-                    <span className="text-xs text-[#78716C]">
+                    <span className="text-xs text-muted">
                       ({item.spiceOption} × {item.quantity})
                     </span>
                   </span>
@@ -104,9 +104,9 @@ export function OrderSuccessPage({ orderCode }: { orderCode: string }) {
                 </li>
               ))}
             </ul>
-            <div className="pt-3 border-t border-[#E6E2D8] flex justify-between text-base font-bold">
+            <div className="pt-3 border-t border-line flex justify-between text-base font-bold">
               <span>សរុបរួម</span>
-              <span className="font-mono tabular-nums text-[#B4401E]">
+              <span className="font-mono tabular-nums text-brand-deep">
                 {formatMoney(order.totalKhr, settings.currency, settings.exchangeRate)}
               </span>
             </div>
@@ -115,13 +115,13 @@ export function OrderSuccessPage({ orderCode }: { orderCode: string }) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               to={`/track-order?code=${encodeURIComponent(order.code)}`}
-              className="w-full sm:w-auto text-center px-6 py-3 text-sm font-semibold text-white bg-[#B4401E] hover:bg-[#963315] rounded-lg transition-colors"
+              className="w-full sm:w-auto text-center px-6 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
             >
               តាមដានការបញ្ជាទិញនេះ
             </Link>
             <Link
               to="/products"
-              className="w-full sm:w-auto text-center px-6 py-3 text-sm font-medium text-[#1C1917] bg-[#F3F1EC] hover:bg-[#E6E2D8] rounded-lg transition-colors"
+              className="w-full sm:w-auto text-center px-6 py-3 text-sm font-medium text-ink bg-hover hover:bg-line rounded-lg transition-colors"
             >
               បន្តទិញទំនិញ
             </Link>

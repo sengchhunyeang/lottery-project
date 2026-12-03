@@ -37,24 +37,24 @@ export function RevenueExpenseChart({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#57534E]">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-2">
         <div className="flex items-center gap-5">
           <span className="inline-flex items-center gap-2">
-            <span className="w-3 h-3 rounded-xs bg-[#B4401E]" aria-hidden="true" />
+            <span className="w-3 h-3 rounded-xs bg-brand" aria-hidden="true" />
             <span>ចំណូលលក់</span>
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="w-3 h-3 rounded-xs bg-[#D6D0C4]" aria-hidden="true" />
+            <span className="w-3 h-3 rounded-xs bg-blue" aria-hidden="true" />
             <span>ចំណាយ</span>
           </span>
         </div>
         {active ? (
-          <div className="font-mono tabular-nums text-[#1C1917]">
+          <div className="font-mono tabular-nums text-ink">
             {active.label} · លក់ {formatMoney(active.revenueKhr, currency, exchangeRate)} · ចំណាយ{' '}
             {formatMoney(active.expensesKhr, currency, exchangeRate)} ({active.ordersCount} បញ្ជាទិញ)
           </div>
         ) : (
-          <div className="text-[#78716C]">ដាក់ព្រួញលើក្រាហ្វិកដើម្បីមើលតួលេខលម្អិត</div>
+          <div className="text-muted">ដាក់ព្រួញលើក្រាហ្វិកដើម្បីមើលតួលេខលម្អិត</div>
         )}
       </div>
 
@@ -82,14 +82,14 @@ export function RevenueExpenseChart({
                   x2={chartWidth - paddingRight}
                   y1={y}
                   y2={y}
-                  stroke="#E6E2D8"
+                  stroke="#E1E4E8"
                   strokeWidth="1"
                 />
                 <text
                   x={paddingLeft - 8}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-[#78716C] text-[10px] font-mono"
+                  className="fill-muted text-[10px] font-mono"
                 >
                   {shortLabel}
                 </text>
@@ -116,7 +116,7 @@ export function RevenueExpenseChart({
                   y={paddingTop}
                   width={Math.max(1, slotW - 4)}
                   height={plotH}
-                  fill={isHovered ? '#F3F1EC' : 'transparent'}
+                  fill={isHovered ? '#ECEEF0' : 'transparent'}
                   rx="4"
                 />
                 <rect
@@ -124,7 +124,7 @@ export function RevenueExpenseChart({
                   y={paddingTop + plotH - revH}
                   width={barW}
                   height={Math.max(revH, bucket.revenueKhr > 0 ? 2 : 0)}
-                  fill={isHovered ? '#963315' : '#B4401E'}
+                  fill={isHovered ? '#6FA300' : '#7FBA00'}
                   rx="3"
                 />
                 <rect
@@ -132,7 +132,7 @@ export function RevenueExpenseChart({
                   y={paddingTop + plotH - expH}
                   width={barW}
                   height={Math.max(expH, bucket.expensesKhr > 0 ? 2 : 0)}
-                  fill={isHovered ? '#A8A29E' : '#D6D0C4'}
+                  fill={isHovered ? '#0088C7' : '#00A4EF'}
                   rx="3"
                 />
                 <text
@@ -140,7 +140,7 @@ export function RevenueExpenseChart({
                   y={chartHeight - 10}
                   textAnchor="middle"
                   className={`text-[11px] ${
-                    isHovered ? 'fill-[#1C1917] font-semibold' : 'fill-[#78716C]'
+                    isHovered ? 'fill-ink font-semibold' : 'fill-muted'
                   }`}
                 >
                   {bucket.label}
