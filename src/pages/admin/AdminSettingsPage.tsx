@@ -5,7 +5,9 @@ import { AdminLayout } from '../../components/AdminLayout';
 import type { CurrencyMode } from '../../types';
 
 export function AdminSettingsPage() {
-  const { settings, updateSettings, resetDemoData } = useStore();
+  const { settings, updateSettings, resetDemoData, adminSession } = useStore();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const isAdmin = adminSession?.role === 'admin';
   const [shopName, setShopName] = useState(settings.shopName);
   const [tagline, setTagline] = useState(settings.tagline);
   const [phone, setPhone] = useState(settings.phone);
@@ -215,14 +217,36 @@ export function AdminSettingsPage() {
             <span>រក្សាទុកការកំណត់</span>
           </button>
 
-          <button
-            type="button"
-            onClick={resetDemoData}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-ink-2 bg-white border border-line hover:border-ink rounded-lg transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>ស្តារទិន្នន័យគំរូដើមឡើងវិញ</span>
-          </button>
+          {isAdmin && (confirmReset ? (
+            <div className="flex flex-wrap items-center gap-2" role="alert">
+              <span className="text-xs text-[#991B1B]">
+                លុបការបញ្ជាទិញ ផលិតផល អតិថិជន និងចំណាយទាំងអស់ ហើយដាក់ទិន្នន័យគំរូវិញ? មិនអាចត្រឡប់វិញបានទេ។
+              </span>
+              <button
+                type="button"
+                onClick={async () => { await resetDemoData(); setConfirmReset(false); }}
+                className="px-3 py-2 text-xs font-semibold text-white bg-[#B91C1C] hover:bg-[#991B1B] rounded-lg"
+              >
+                បាទ/ចាស លុប និងស្តារ
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="px-3 py-2 text-xs font-medium text-ink-2 bg-white border border-line rounded-lg"
+              >
+                បោះបង់
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-ink-2 bg-white border border-line hover:border-ink rounded-lg transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>ស្តារទិន្នន័យគំរូដើមឡើងវិញ</span>
+            </button>
+          ))}
         </div>
       </form>
     </AdminLayout>

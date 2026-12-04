@@ -16,6 +16,7 @@ export function CheckoutPage() {
   const { navigate } = useRouter();
   const { cart, products, settings, placeOrder } = useStore();
 
+  const [submitting, setSubmitting] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -43,8 +44,9 @@ export function CheckoutPage() {
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const nextErrors = validateCheckoutForm({
       customerName,
       customerPhone,
@@ -53,13 +55,16 @@ export function CheckoutPage() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const order = placeOrder({
+    setSubmitting(true);
+    // The server checks stock, prices and fees; on error it shows a message.
+    const order = await placeOrder({
       customerName,
       customerPhone,
       deliveryAddress,
       note,
       paymentMethod,
     });
+    setSubmitting(false);
     if (order) {
       navigate(`/order-success/${encodeURIComponent(order.code)}`);
     }
@@ -251,10 +256,11 @@ export function CheckoutPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors disabled:opacity-60 disabled:cursor-wait"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-              <span>បញ្ជាក់ការបញ្ជាទិញ</span>
+              <span>{submitting ? 'កំពុងបញ្ជាទិញ...' : 'បញ្ជាក់ការបញ្ជាទិញ'}</span>
             </button>
           </aside>
         </form>

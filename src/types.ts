@@ -119,6 +119,8 @@ export interface StaffUser {
   phone: string;
   role: UserRole;
   active: boolean;
+  /** False when the account has no password yet (cannot sign in). */
+  hasPassword?: boolean;
   createdAt: string;
 }
 

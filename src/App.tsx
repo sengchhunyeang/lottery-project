@@ -34,7 +34,7 @@ import { ErrorPage } from './pages/system/ErrorPage';
 
 function AppRoutes() {
   const { pathname } = useRouter();
-  const { adminSession } = useStore();
+  const { adminSession, ready } = useStore();
 
   // 1. Public Routes
   if (pathname === '/' || pathname === '') return <HomePage />;
@@ -57,6 +57,14 @@ function AppRoutes() {
   if (pathname === '/admin/login') return <AdminLoginPage />;
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    // Until the first load answers we don't know if a session cookie is valid.
+    if (!ready) {
+      return (
+        <div className="min-h-screen flex items-center justify-center text-sm text-muted" role="status">
+          កំពុងផ្ទុក...
+        </div>
+      );
+    }
     if (!adminSession) {
       return <AdminLoginPage />;
     }

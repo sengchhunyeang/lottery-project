@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { useRouter } from '../../lib/router';
 import { useStore } from '../../context/StoreContext';
+import { api, ApiError } from '../../lib/api';
+import type { Order } from '../../types';
 import { PublicLayout } from '../../components/PublicLayout';
 import {
   formatMoney,
@@ -13,14 +15,38 @@ import {
 
 export function TrackOrderPage() {
   const { query, navigate } = useRouter();
-  const { orders, settings } = useStore();
+  const { myOrderCodes, settings } = useStore();
   const initialCode = query.get('code') ?? '';
   const [inputCode, setInputCode] = useState(initialCode);
   const [searchedCode, setSearchedCode] = useState(initialCode);
+  const [matchedOrder, setMatchedOrder] = useState<Order | undefined>();
+  const [lookup, setLookup] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [lookupError, setLookupError] = useState('');
 
-  const matchedOrder = searchedCode
-    ? orders.find((o) => o.code.toLowerCase() === searchedCode.trim().toLowerCase())
-    : undefined;
+  // Ask the server for the order's status (no personal details come back).
+  useEffect(() => {
+    const code = searchedCode.trim();
+    setMatchedOrder(undefined);
+    if (!code) {
+      setLookup('idle');
+      return;
+    }
+    let cancelled = false;
+    setLookup('loading');
+    api
+      .trackOrder(code)
+      .then((r) => { if (!cancelled) { setMatchedOrder(r.order); setLookup('done'); } })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setLookup('done');
+        } else {
+          setLookupError(err instanceof Error ? err.message : String(err));
+          setLookup('error');
+        }
+      });
+    return () => { cancelled = true; };
+  }, [searchedCode]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,28 +102,40 @@ export function TrackOrderPage() {
           </button>
         </form>
 
-        {/* Quick sample order selector for mockup exploration */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span>លេខកូដគំរូ៖</span>
-          {orders.slice(0, 4).map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              onClick={() => quickPick(o.code)}
-              className="font-mono px-2.5 py-1 bg-white border border-line hover:border-brand text-ink rounded-md transition-colors"
-            >
-              {o.code}
-            </button>
-          ))}
-        </div>
+        {/* Orders placed from this browser */}
+        {myOrderCodes.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span>ការបញ្ជាទិញរបស់អ្នក៖</span>
+            {myOrderCodes.slice(0, 4).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => quickPick(code)}
+                className="font-mono px-2.5 py-1 bg-white border border-line hover:border-brand text-ink rounded-md transition-colors"
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {searchedCode && !matchedOrder && (
+        {lookup === 'loading' && (
+          <p className="text-sm text-muted" role="status">កំពុងស្វែងរក...</p>
+        )}
+
+        {lookup === 'error' && (
+          <p role="alert" className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
+            {lookupError}
+          </p>
+        )}
+
+        {searchedCode && lookup === 'done' && !matchedOrder && (
           <div className="bg-white border border-line rounded-2xl p-8 text-center space-y-2">
             <p className="text-base font-semibold text-ink">
               រកមិនឃើញលេខកូដ &ldquo;{searchedCode}&rdquo; ទេ
             </p>
             <p className="text-sm text-ink-2">
-              សូមពិនិត្យលេខកូដឡើងវិញ ឬសាកល្បងលេខកូដគំរូខាងលើ។
+              សូមពិនិត្យលេខកូដឡើងវិញ (ឧ. CH-2026-1002)។
             </p>
           </div>
         )}

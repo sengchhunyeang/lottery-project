@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, Trash2, Upload } from 'lucide-react';
+import { uploadImage } from '../../lib/api';
 import { Link, useRouter } from '../../lib/router';
 import { useStore } from '../../context/StoreContext';
 import { ASSET_IMAGES } from '../../data/seed';
@@ -21,7 +22,34 @@ const IMAGE_PRESETS = [
 
 export function AdminProductFormPage({ productId }: { productId?: string }) {
   const { navigate } = useRouter();
-  const { products, categories, settings, addProduct, updateProduct, deleteProduct } = useStore();
+  const { products, categories, settings, addProduct, updateProduct, deleteProduct, notify } = useStore();
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // Upload to Neon Object Storage through /api/upload.
+  async function handleImageFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+      notify('សូមជ្រើសរូបភាព JPG, PNG, WebP ឬ GIF', 'error');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      notify('រូបភាពធំជាង 4 MB', 'error');
+      return;
+    }
+    setUploading(true);
+    try {
+      const { url } = await uploadImage(file);
+      setImageUrl(url);
+      notify('បានផ្ទុករូបភាពឡើងរួចរាល់');
+    } catch (err) {
+      notify(`ផ្ទុករូបភាពមិនបាន: ${err instanceof Error ? err.message : err}`, 'error');
+    } finally {
+      setUploading(false);
+    }
+  }
   const existing = productId ? products.find((p) => p.id === productId) : undefined;
   const isEdit = Boolean(productId);
 
@@ -58,7 +86,7 @@ export function AdminProductFormPage({ productId }: { productId?: string }) {
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsedPrice = Number(priceKhr);
     const parsedCost = Number(costKhr);
@@ -92,12 +120,14 @@ export function AdminProductFormPage({ productId }: { productId?: string }) {
       active,
     };
 
-    if (isEdit && existing) {
-      updateProduct(existing.id, payload);
-    } else {
-      addProduct(payload);
-    }
-    navigate('/admin/products');
+    // Stay on the form if the server refuses (e.g. duplicate SKU); its
+    // message is shown as a toast.
+    setSaving(true);
+    const ok = isEdit && existing
+      ? await updateProduct(existing.id, payload)
+      : Boolean(await addProduct(payload));
+    setSaving(false);
+    if (ok) navigate('/admin/products');
   };
 
   return (
@@ -308,12 +338,34 @@ export function AdminProductFormPage({ productId }: { productId?: string }) {
                 </button>
               ))}
             </div>
+            <label
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg border border-dashed border-line-strong text-ink transition-colors ${
+                uploading ? 'opacity-60 cursor-wait' : 'cursor-pointer hover:border-brand hover:bg-page'
+              }`}
+            >
+              {uploading ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Upload className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>{uploading ? 'កំពុងផ្ទុកឡើង...' : 'ផ្ទុករូបភាពផ្ទាល់ខ្លួន'}</span>
+              <input
+                id="product-image-upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="sr-only"
+                disabled={uploading}
+                onChange={handleImageFile}
+              />
+            </label>
+            <p className="text-xs text-muted">JPG, PNG, WebP ឬ GIF · មិនលើស 4 MB</p>
           </div>
 
           <div className="bg-white border border-line rounded-xl p-6 space-y-3">
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
+              disabled={saving || uploading}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors disabled:opacity-60"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
               <span>{isEdit ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមផលិតផល'}</span>
@@ -325,9 +377,8 @@ export function AdminProductFormPage({ productId }: { productId?: string }) {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        deleteProduct(existing.id);
-                        navigate('/admin/products');
+                      onClick={async () => {
+                        if (await deleteProduct(existing.id)) navigate('/admin/products');
                       }}
                       className="flex-1 px-4 py-2 text-xs font-semibold text-white bg-[#B91C1C] hover:bg-[#991B1B] rounded-lg"
                     >

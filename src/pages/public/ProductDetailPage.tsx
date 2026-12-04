@@ -17,9 +17,13 @@ export function ProductDetailPage({ productId }: { productId: string }) {
   const { products, categories, settings, addToCart } = useStore();
   const product = products.find((p) => p.id === productId);
 
-  const [selectedSpice, setSelectedSpice] = useState<string>(
-    product?.spiceOptions[0] ?? 'ធម្មតា'
-  );
+  const [pickedSpice, setSelectedSpice] = useState<string>('');
+  // Products arrive from the server after the first render, so fall back to
+  // the product's first option until the shopper picks one.
+  const selectedSpice =
+    product && product.spiceOptions.includes(pickedSpice)
+      ? pickedSpice
+      : product?.spiceOptions[0] ?? 'ធម្មតា';
   const [quantity, setQuantity] = useState(1);
 
   if (!product) {

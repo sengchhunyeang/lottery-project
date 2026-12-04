@@ -1,15 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import {
-  SEED_CATEGORIES,
-  SEED_CUSTOMERS,
-  SEED_EXPENSES,
-  SEED_INQUIRIES,
-  SEED_ORDERS,
-  SEED_PRODUCTS,
-  SEED_SETTINGS,
-  SEED_STAFF,
-  SEED_STOCK_MOVEMENTS,
-} from '../data/seed';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { SEED_SETTINGS } from '../data/seed';
+import { api, ApiError, type Bootstrap, type ProductInput } from '../lib/api';
 import type {
   AdminSession,
   CartItem,
@@ -26,23 +17,12 @@ import type {
   StockMovement,
   UserRole,
 } from '../types';
-import { calculateCartTotals, generateOrderCode } from '../utils/commerce';
 
-const STORAGE_KEY = 'chaphouy_pos_mockup_v2';
-
-interface PersistedState {
-  categories: Category[];
-  products: Product[];
-  cart: CartItem[];
-  orders: Order[];
-  customers: Customer[];
-  expenses: Expense[];
-  stockMovements: StockMovement[];
-  staff: StaffUser[];
-  settings: ShopSettings;
-  inquiries: ContactInquiry[];
-  adminSession: AdminSession | null;
-}
+// Data lives in Neon Postgres behind /api. This browser keeps only the cart
+// and the codes of orders it placed (for "track my order").
+const CART_KEY = 'chaphouy_cart_v1';
+const MY_ORDERS_KEY = 'chaphouy_my_orders_v1';
+const STAFF_REFRESH_MS = 30_000; // staff see new orders without reloading
 
 export interface ToastItem {
   id: string;
@@ -50,43 +30,20 @@ export interface ToastItem {
   tone: 'success' | 'info' | 'error';
 }
 
-function getInitialState(): PersistedState {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
-        return {
-          categories: parsed.categories,
-          products: parsed.products,
-          cart: Array.isArray(parsed.cart) ? parsed.cart : [],
-          orders: Array.isArray(parsed.orders) ? parsed.orders : SEED_ORDERS,
-          customers: Array.isArray(parsed.customers) ? parsed.customers : SEED_CUSTOMERS,
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : SEED_EXPENSES,
-          stockMovements: Array.isArray(parsed.stockMovements) ? parsed.stockMovements : SEED_STOCK_MOVEMENTS,
-          staff: Array.isArray(parsed.staff) ? parsed.staff : SEED_STAFF,
-          settings: { ...SEED_SETTINGS, ...(parsed.settings ?? {}) },
-          inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : SEED_INQUIRIES,
-          adminSession: parsed.adminSession ?? null,
-        };
-      }
-    }
-  } catch {
-    // Fall back to deterministic seed
-  }
-  return {
-    categories: SEED_CATEGORIES,
-    products: SEED_PRODUCTS,
-    cart: [],
-    orders: SEED_ORDERS,
-    customers: SEED_CUSTOMERS,
-    expenses: SEED_EXPENSES,
-    stockMovements: SEED_STOCK_MOVEMENTS,
-    staff: SEED_STAFF,
-    settings: SEED_SETTINGS,
-    inquiries: SEED_INQUIRIES,
-    adminSession: null,
-  };
+// loading: first fetch in flight · online: data from the server · offline: server unreachable
+export type SyncStatus = 'loading' | 'online' | 'offline';
+
+interface ServerState {
+  settings: ShopSettings;
+  categories: Category[];
+  products: Product[];
+  orders: Order[];
+  customers: Customer[];
+  expenses: Expense[];
+  stockMovements: StockMovement[];
+  staff: StaffUser[];
+  inquiries: ContactInquiry[];
+  adminSession: AdminSession | null;
 }
 
 interface PlaceOrderInput {
@@ -97,60 +54,103 @@ interface PlaceOrderInput {
   paymentMethod: PaymentMethod;
 }
 
-interface StoreContextValue extends PersistedState {
+interface StoreContextValue extends ServerState {
+  cart: CartItem[];
+  syncStatus: SyncStatus;
+  /** True once the first load finished (session known). */
+  ready: boolean;
   toasts: ToastItem[];
   dismissToast: (id: string) => void;
   notify: (message: string, tone?: ToastItem['tone']) => void;
-  // Cart
+  refresh: () => Promise<void>;
+  // Cart (this browser)
   addToCart: (productId: string, quantity?: number, spiceOption?: string) => void;
   updateCartQuantity: (productId: string, spiceOption: string, quantity: number) => void;
   removeFromCart: (productId: string, spiceOption: string) => void;
   clearCart: () => void;
-  // Public Checkout & Contact
-  placeOrder: (input: PlaceOrderInput) => Order | null;
-  submitInquiry: (input: Omit<ContactInquiry, 'id' | 'createdAt'>) => void;
-  // Admin Auth
-  loginAdmin: (email: string, roleOverride?: UserRole) => void;
-  logoutAdmin: () => void;
-  // Admin Products
-  addProduct: (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => Product;
-  updateProduct: (id: string, updates: Partial<Omit<Product, 'id' | 'createdAt'>>) => void;
-  deleteProduct: (id: string) => void;
-  // Admin Categories
-  addCategory: (cat: Omit<Category, 'id' | 'createdAt'>) => void;
-  updateCategory: (id: string, updates: Partial<Omit<Category, 'id' | 'createdAt'>>) => void;
-  deleteCategory: (id: string) => boolean;
-  // Admin Inventory
-  adjustStock: (productId: string, delta: number, reason: string) => void;
-  // Admin Orders
-  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
-  // Admin Customers
-  addCustomer: (input: Omit<Customer, 'id' | 'createdAt'>) => void;
-  // Admin Expenses
-  addExpense: (input: Omit<Expense, 'id' | 'createdBy'>) => void;
-  deleteExpense: (id: string) => void;
-  // Admin Staff
-  addStaff: (input: Omit<StaffUser, 'id' | 'createdAt'>) => void;
-  updateStaff: (id: string, updates: Partial<Omit<StaffUser, 'id' | 'createdAt'>>) => void;
-  deleteStaff: (id: string) => void;
-  // Admin Settings
-  updateSettings: (updates: Partial<ShopSettings>) => void;
-  resetDemoData: () => void;
+  // Public
+  placeOrder: (input: PlaceOrderInput) => Promise<Order | null>;
+  submitInquiry: (input: Omit<ContactInquiry, 'id' | 'createdAt'>) => Promise<boolean>;
+  myOrderCodes: string[];
+  // Staff sign-in
+  loginAdmin: (email: string, password: string) => Promise<boolean>;
+  logoutAdmin: () => Promise<void>;
+  // Back office (each resolves to true on success)
+  addProduct: (product: ProductInput) => Promise<Product | null>;
+  updateProduct: (id: string, updates: Partial<ProductInput>) => Promise<boolean>;
+  deleteProduct: (id: string) => Promise<boolean>;
+  addCategory: (cat: Omit<Category, 'id' | 'createdAt'>) => Promise<boolean>;
+  updateCategory: (id: string, updates: Partial<Omit<Category, 'id' | 'createdAt'>>) => Promise<boolean>;
+  deleteCategory: (id: string) => Promise<boolean>;
+  adjustStock: (productId: string, delta: number, reason: string) => Promise<boolean>;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<boolean>;
+  addCustomer: (input: Omit<Customer, 'id' | 'createdAt'>) => Promise<boolean>;
+  addExpense: (input: Omit<Expense, 'id' | 'createdBy'>) => Promise<boolean>;
+  deleteExpense: (id: string) => Promise<boolean>;
+  addStaff: (input: { name: string; email: string; phone: string; role: UserRole; active: boolean; password: string }) => Promise<boolean>;
+  updateStaff: (id: string, updates: Partial<{ name: string; phone: string; role: UserRole; active: boolean; password: string }>) => Promise<boolean>;
+  deleteStaff: (id: string) => Promise<boolean>;
+  updateSettings: (updates: Partial<ShopSettings>) => Promise<boolean>;
+  resetDemoData: () => Promise<boolean>;
+}
+
+const EMPTY: ServerState = {
+  settings: SEED_SETTINGS,
+  categories: [],
+  products: [],
+  orders: [],
+  customers: [],
+  expenses: [],
+  stockMovements: [],
+  staff: [],
+  inquiries: [],
+  adminSession: null,
+};
+
+function readLocal<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocal(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // storage full or blocked: the cart just won't survive a reload
+  }
+}
+
+function fromBootstrap(b: Bootstrap): ServerState {
+  return {
+    settings: { ...SEED_SETTINGS, ...(b.settings ?? {}) },
+    categories: b.categories,
+    products: b.products,
+    orders: b.orders ?? [],
+    customers: b.customers ?? [],
+    expenses: b.expenses ?? [],
+    stockMovements: b.stockMovements ?? [],
+    staff: b.staff ?? [],
+    inquiries: b.inquiries ?? [],
+    adminSession: b.session,
+  };
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<PersistedState>(getInitialState);
+  const [server, setServer] = useState<ServerState>(EMPTY);
+  const [cart, setCart] = useState<CartItem[]>(() => readLocal<CartItem[]>(CART_KEY, []));
+  const [myOrderCodes, setMyOrderCodes] = useState<string[]>(() => readLocal<string[]>(MY_ORDERS_KEY, []));
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('loading');
+  const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [state]);
+  useEffect(() => writeLocal(CART_KEY, cart), [cart]);
+  useEffect(() => writeLocal(MY_ORDERS_KEY, myOrderCodes), [myOrderCodes]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -164,435 +164,211 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }, 3200);
   }, []);
 
-  const addToCart = useCallback((productId: string, quantity = 1, spiceOption?: string) => {
-    setState((prev) => {
-      const product = prev.products.find((p) => p.id === productId);
-      if (!product || product.stock <= 0) return prev;
-      const chosenSpice = spiceOption || product.spiceOptions[0] || 'ធម្មតា';
-      const existingIdx = prev.cart.findIndex(
-        (item) => item.productId === productId && item.spiceOption === chosenSpice
-      );
-      const nextCart = [...prev.cart];
-      if (existingIdx >= 0) {
-        const nextQty = Math.min(product.stock, nextCart[existingIdx].quantity + quantity);
-        nextCart[existingIdx] = { ...nextCart[existingIdx], quantity: nextQty };
-      } else {
-        nextCart.push({
-          productId,
-          quantity: Math.min(product.stock, Math.max(1, quantity)),
-          spiceOption: chosenSpice,
-        });
-      }
-      return { ...prev, cart: nextCart };
-    });
-    notify('បានបន្ថែមចូលរទេះទិញរួចរាល់');
-  }, [notify]);
-
-  const updateCartQuantity = useCallback((productId: string, spiceOption: string, quantity: number) => {
-    setState((prev) => {
-      const product = prev.products.find((p) => p.id === productId);
-      const maxStock = product ? product.stock : 99;
-      if (quantity <= 0) {
-        return {
-          ...prev,
-          cart: prev.cart.filter(
-            (i) => !(i.productId === productId && i.spiceOption === spiceOption)
-          ),
-        };
-      }
-      return {
-        ...prev,
-        cart: prev.cart.map((i) =>
-          i.productId === productId && i.spiceOption === spiceOption
-            ? { ...i, quantity: Math.min(maxStock, quantity) }
-            : i
-        ),
-      };
-    });
+  // ---- loading -----------------------------------------------------------
+  const loading = useRef<Promise<void> | null>(null);
+  const refresh = useCallback(() => {
+    // Calls made while a load is running share it.
+    loading.current ??= api
+      .bootstrap()
+      .then((b) => {
+        const next = fromBootstrap(b);
+        setServer(next);
+        // Drop cart lines for products that are gone or no longer sold, and
+        // fix a spice level the product no longer offers.
+        setCart((prev) =>
+          prev.flatMap((c) => {
+            const p = next.products.find((x) => x.id === c.productId && x.active);
+            if (!p) return [];
+            if (p.spiceOptions.length > 0 && !p.spiceOptions.includes(c.spiceOption)) {
+              return [{ ...c, spiceOption: p.spiceOptions[0] }];
+            }
+            return [c];
+          })
+        );
+        setSyncStatus('online');
+      })
+      .catch((err) => {
+        console.warn('[store] load failed', err);
+        setSyncStatus('offline');
+      })
+      .finally(() => {
+        loading.current = null;
+        setReady(true);
+      });
+    return loading.current;
   }, []);
 
+  useEffect(() => {
+    void refresh();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [refresh]);
+
+  const isStaff = Boolean(server.adminSession);
+  useEffect(() => {
+    if (!isStaff) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, STAFF_REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, [isStaff, refresh]);
+
+  // Runs a server change; on success reloads the data and shows `message`.
+  // On failure shows the server's (Khmer) error and resolves to null.
+  const run = useCallback(async <T,>(fn: () => Promise<T>, message?: string, tone: ToastItem['tone'] = 'success'): Promise<T | null> => {
+    try {
+      const result = await fn();
+      await refresh();
+      if (message) notify(message, tone);
+      return result;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      notify(msg, 'error');
+      if (err instanceof ApiError && err.status === 401) void refresh(); // session expired
+      return null;
+    }
+  }, [notify, refresh]);
+
+  // ---- cart (this browser only) -----------------------------------------
+  const addToCart = useCallback((productId: string, quantity = 1, spiceOption?: string) => {
+    const product = server.products.find((p) => p.id === productId);
+    if (!product || product.stock <= 0) return;
+    const chosenSpice = spiceOption || product.spiceOptions[0] || 'ធម្មតា';
+    setCart((prev) => {
+      const idx = prev.findIndex((i) => i.productId === productId && i.spiceOption === chosenSpice);
+      const next = [...prev];
+      if (idx >= 0) {
+        next[idx] = { ...next[idx], quantity: Math.min(product.stock, next[idx].quantity + quantity) };
+      } else {
+        next.push({ productId, quantity: Math.min(product.stock, Math.max(1, quantity)), spiceOption: chosenSpice });
+      }
+      return next;
+    });
+    notify('បានបន្ថែមចូលរទេះទិញរួចរាល់');
+  }, [server.products, notify]);
+
+  const updateCartQuantity = useCallback((productId: string, spiceOption: string, quantity: number) => {
+    const maxStock = server.products.find((p) => p.id === productId)?.stock ?? 99;
+    setCart((prev) =>
+      quantity <= 0
+        ? prev.filter((i) => !(i.productId === productId && i.spiceOption === spiceOption))
+        : prev.map((i) =>
+            i.productId === productId && i.spiceOption === spiceOption
+              ? { ...i, quantity: Math.min(maxStock, quantity) }
+              : i
+          )
+    );
+  }, [server.products]);
+
   const removeFromCart = useCallback((productId: string, spiceOption: string) => {
-    setState((prev) => ({
-      ...prev,
-      cart: prev.cart.filter(
-        (i) => !(i.productId === productId && i.spiceOption === spiceOption)
-      ),
-    }));
+    setCart((prev) => prev.filter((i) => !(i.productId === productId && i.spiceOption === spiceOption)));
     notify('បានដកផលិតផលចេញពីរទេះ', 'info');
   }, [notify]);
 
-  const clearCart = useCallback(() => {
-    setState((prev) => ({ ...prev, cart: [] }));
-  }, []);
+  const clearCart = useCallback(() => setCart([]), []);
 
-  const placeOrder = useCallback((input: PlaceOrderInput): Order | null => {
-    let createdOrder: Order | null = null;
-    setState((prev) => {
-      if (prev.cart.length === 0) return prev;
-      const productMap = new Map(prev.products.map((p) => [p.id, p]));
-      const items = prev.cart
-        .map((c) => {
-          const p = productMap.get(c.productId);
-          if (!p) return null;
-          return {
-            productId: p.id,
-            productName: p.name,
-            sku: p.sku,
-            unitPriceKhr: p.priceKhr,
-            unitCostKhr: p.costKhr,
-            quantity: c.quantity,
-            spiceOption: c.spiceOption,
-            imageUrl: p.imageUrl,
-          };
-        })
-        .filter((x): x is NonNullable<typeof x> => x !== null);
+  // ---- public ------------------------------------------------------------
+  const placeOrder = useCallback(async (input: PlaceOrderInput): Promise<Order | null> => {
+    if (cart.length === 0) return null;
+    const result = await run(
+      () => api.placeOrder({ ...input, items: cart.map(({ productId, quantity, spiceOption }) => ({ productId, quantity, spiceOption })) }),
+      'បានបញ្ជាក់ការបញ្ជាទិញដោយជោគជ័យ'
+    );
+    if (!result) return null;
+    const order = result.order;
+    setCart([]);
+    setMyOrderCodes((prev) => [order.code, ...prev.filter((c) => c !== order.code)].slice(0, 20));
+    // Shoppers don't load the order list; keep their own order for the success page.
+    setServer((prev) => (prev.orders.some((o) => o.id === order.id) ? prev : { ...prev, orders: [order, ...prev.orders] }));
+    return order;
+  }, [cart, run]);
 
-      if (items.length === 0) return prev;
+  const submitInquiry = useCallback(async (input: Omit<ContactInquiry, 'id' | 'createdAt'>) => {
+    const r = await run(() => api.createInquiry(input), 'បានផ្ញើសារទំនាក់ទំនងរួចរាល់! ក្រុមការងារនឹងឆ្លើយតបឆាប់ៗ។');
+    return r !== null;
+  }, [run]);
 
-      const totals = calculateCartTotals(prev.cart, prev.products, prev.settings);
-      const nowIso = new Date().toISOString();
-      const orderCode = generateOrderCode(prev.orders, 2026);
+  // ---- staff sign-in -------------------------------------------------------
+  const loginAdmin = useCallback(async (email: string, password: string) => {
+    const r = await run(() => api.login(email, password), 'ចូលប្រើប្រព័ន្ធអ្នកលក់បានជោគជ័យ');
+    return r !== null;
+  }, [run]);
 
-      // Find or create customer
-      const cleanPhone = input.customerPhone.replace(/\s+/g, '');
-      const existingCustomer = prev.customers.find(
-        (c) => c.phone.replace(/\s+/g, '') === cleanPhone
-      );
-      let nextCustomers = prev.customers;
-      let customerId = existingCustomer?.id;
-      if (!existingCustomer) {
-        customerId = `cust-${Date.now()}`;
-        nextCustomers = [
-          {
-            id: customerId,
-            name: input.customerName.trim(),
-            phone: input.customerPhone.trim(),
-            address: input.deliveryAddress.trim(),
-            note: input.note.trim(),
-            createdAt: nowIso,
-          },
-          ...prev.customers,
-        ];
-      }
+  const logoutAdmin = useCallback(async () => {
+    await run(() => api.logout(), 'បានចាកចេញពីប្រព័ន្ធអ្នកលក់', 'info');
+  }, [run]);
 
-      const order: Order = {
-        id: `ord-${Date.now()}`,
-        code: orderCode,
-        customerId: customerId!,
-        customerName: input.customerName.trim(),
-        customerPhone: input.customerPhone.trim(),
-        deliveryAddress: input.deliveryAddress.trim(),
-        note: input.note.trim(),
-        paymentMethod: input.paymentMethod,
-        status: 'pending',
-        items,
-        subtotalKhr: totals.subtotalKhr,
-        deliveryFeeKhr: totals.deliveryFeeKhr,
-        totalKhr: totals.totalKhr,
-        createdAt: nowIso,
-        updatedAt: nowIso,
-      };
-      createdOrder = order;
+  // ---- back office ---------------------------------------------------------
+  const ok = (r: unknown) => r !== null;
 
-      // Deduct stock and log movement
-      const newMovements: StockMovement[] = [];
-      const nextProducts = prev.products.map((p) => {
-        const boughtQty = items
-          .filter((i) => i.productId === p.id)
-          .reduce((sum, i) => sum + i.quantity, 0);
-        if (boughtQty <= 0) return p;
-        const nextStock = Math.max(0, p.stock - boughtQty);
-        newMovements.push({
-          id: `sm-${Date.now()}-${p.id}`,
-          productId: p.id,
-          productName: p.name,
-          delta: -boughtQty,
-          resultingStock: nextStock,
-          reason: `លក់ចេញតាមការបញ្ជាទិញ ${orderCode}`,
-          createdBy: 'ប្រព័ន្ធស្វ័យប្រវត្តិ',
-          createdAt: nowIso,
-        });
-        return { ...p, stock: nextStock, updatedAt: nowIso };
-      });
+  const addProduct = useCallback(async (p: ProductInput) => {
+    const r = await run(() => api.createProduct(p), 'បានបន្ថែមផលិតផលថ្មីរួចរាល់');
+    return r ? r.product : null;
+  }, [run]);
+  const updateProduct = useCallback(async (id: string, p: Partial<ProductInput>) =>
+    ok(await run(() => api.updateProduct(id, p), 'បានរក្សាទុកការកែប្រែផលិតផល')), [run]);
+  const deleteProduct = useCallback(async (id: string) => {
+    const done = ok(await run(() => api.deleteProduct(id), 'បានលុបផលិតផលចេញពីបញ្ជី', 'info'));
+    if (done) setCart((prev) => prev.filter((c) => c.productId !== id));
+    return done;
+  }, [run]);
 
-      return {
-        ...prev,
-        cart: [],
-        orders: [order, ...prev.orders],
-        customers: nextCustomers,
-        products: nextProducts,
-        stockMovements: [...newMovements, ...prev.stockMovements],
-      };
-    });
+  const addCategory = useCallback(async (c: Omit<Category, 'id' | 'createdAt'>) =>
+    ok(await run(() => api.createCategory(c), 'បានបន្ថែមប្រភេទផលិតផលថ្មី')), [run]);
+  const updateCategory = useCallback(async (id: string, c: Partial<Omit<Category, 'id' | 'createdAt'>>) =>
+    ok(await run(() => api.updateCategory(id, c), 'បានកែប្រែប្រភេទផលិតផល')), [run]);
+  const deleteCategory = useCallback(async (id: string) =>
+    ok(await run(() => api.deleteCategory(id), 'បានលុបប្រភេទផលិតផល', 'info')), [run]);
 
-    if (createdOrder) {
-      notify('បានបញ្ជាក់ការបញ្ជាទិញដោយជោគជ័យ');
-    }
-    return createdOrder;
-  }, [notify]);
+  const adjustStock = useCallback(async (productId: string, delta: number, reason: string) =>
+    ok(await run(() => api.adjustStock(productId, delta, reason), 'បានធ្វើបច្ចុប្បន្នភាពចំនួនស្តុក')), [run]);
 
-  const submitInquiry = useCallback((input: Omit<ContactInquiry, 'id' | 'createdAt'>) => {
-    const newInquiry: ContactInquiry = {
-      ...input,
-      id: `inq-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-    setState((prev) => ({
-      ...prev,
-      inquiries: [newInquiry, ...prev.inquiries],
-    }));
-    notify('បានផ្ញើសារទំនាក់ទំនងរួចរាល់! ក្រុមការងារនឹងឆ្លើយតបឆាប់ៗ។');
-  }, [notify]);
+  const updateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) =>
+    ok(await run(() => api.setOrderStatus(orderId, status), 'បានប្តូរស្ថានភាពការបញ្ជាទិញរួចរាល់')), [run]);
 
-  const loginAdmin = useCallback((email: string, roleOverride?: UserRole) => {
-    setState((prev) => {
-      const matched = prev.staff.find(
-        (s) => s.email.toLowerCase() === email.trim().toLowerCase() && s.active
-      );
-      const session: AdminSession = matched
-        ? {
-            userId: matched.id,
-            name: matched.name,
-            email: matched.email,
-            role: roleOverride ?? matched.role,
-          }
-        : {
-            userId: 'staff-1',
-            name: 'ហេង សុវណ្ណ',
-            email: email.trim() || 'admin@chaphouy-pp.kh',
-            role: roleOverride ?? 'admin',
-          };
-      return { ...prev, adminSession: session };
-    });
-    notify('ចូលប្រើប្រព័ន្ធអ្នកលក់បានជោគជ័យ');
-  }, [notify]);
+  const addCustomer = useCallback(async (c: Omit<Customer, 'id' | 'createdAt'>) =>
+    ok(await run(() => api.createCustomer(c), 'បានបន្ថែមអតិថិជនថ្មី')), [run]);
 
-  const logoutAdmin = useCallback(() => {
-    setState((prev) => ({ ...prev, adminSession: null }));
-    notify('បានចាកចេញពីប្រព័ន្ធអ្នកលក់', 'info');
-  }, [notify]);
+  const addExpense = useCallback(async (e: Omit<Expense, 'id' | 'createdBy'>) =>
+    ok(await run(() => api.createExpense(e), 'បានកត់ត្រាចំណាយថ្មីរួចរាល់')), [run]);
+  const deleteExpense = useCallback(async (id: string) =>
+    ok(await run(() => api.deleteExpense(id), 'បានលុបកំណត់ត្រាចំណាយ', 'info')), [run]);
 
-  const addProduct = useCallback((input: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Product => {
-    const nowIso = new Date().toISOString();
-    const product: Product = {
-      ...input,
-      id: `prod-${Date.now()}`,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-    setState((prev) => ({
-      ...prev,
-      products: [product, ...prev.products],
-      stockMovements: [
-        {
-          id: `sm-${Date.now()}`,
-          productId: product.id,
-          productName: product.name,
-          delta: product.stock,
-          resultingStock: product.stock,
-          reason: 'បន្ថែមផលិតផលថ្មី',
-          createdBy: prev.adminSession?.name ?? 'Admin',
-          createdAt: nowIso,
-        },
-        ...prev.stockMovements,
-      ],
-    }));
-    notify('បានបន្ថែមផលិតផលថ្មីរួចរាល់');
-    return product;
-  }, [notify]);
+  const addStaff = useCallback(async (s: Parameters<StoreContextValue['addStaff']>[0]) =>
+    ok(await run(() => api.createStaff(s), 'បានបន្ថែមបុគ្គលិកថ្មី')), [run]);
+  const updateStaff = useCallback(async (id: string, s: Parameters<StoreContextValue['updateStaff']>[1]) =>
+    ok(await run(() => api.updateStaff(id, s), 'បានធ្វើបច្ចុប្បន្នភាពបុគ្គលិក')), [run]);
+  const deleteStaff = useCallback(async (id: string) =>
+    ok(await run(() => api.deleteStaff(id), 'បានដកបុគ្គលិកចេញពីបញ្ជី', 'info')), [run]);
 
-  const updateProduct = useCallback((id: string, updates: Partial<Omit<Product, 'id' | 'createdAt'>>) => {
-    const nowIso = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      products: prev.products.map((p) => (p.id === id ? { ...p, ...updates, updatedAt: nowIso } : p)),
-    }));
-    notify('បានរក្សាទុកការកែប្រែផលិតផល');
-  }, [notify]);
+  const updateSettings = useCallback(async (s: Partial<ShopSettings>) =>
+    ok(await run(() => api.updateSettings(s), 'បានរក្សាទុកការកំណត់ហាងរួចរាល់')), [run]);
 
-  const deleteProduct = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      products: prev.products.filter((p) => p.id !== id),
-      cart: prev.cart.filter((c) => c.productId !== id),
-    }));
-    notify('បានលុបផលិតផលចេញពីបញ្ជី', 'info');
-  }, [notify]);
-
-  const addCategory = useCallback((cat: Omit<Category, 'id' | 'createdAt'>) => {
-    const newCat: Category = {
-      ...cat,
-      id: `cat-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-    setState((prev) => ({ ...prev, categories: [...prev.categories, newCat] }));
-    notify('បានបន្ថែមប្រភេទផលិតផលថ្មី');
-  }, [notify]);
-
-  const updateCategory = useCallback((id: string, updates: Partial<Omit<Category, 'id' | 'createdAt'>>) => {
-    setState((prev) => ({
-      ...prev,
-      categories: prev.categories.map((c) => (c.id === id ? { ...c, ...updates } : c)),
-    }));
-    notify('បានកែប្រែប្រភេទផលិតផល');
-  }, [notify]);
-
-  const deleteCategory = useCallback((id: string): boolean => {
-    let blocked = false;
-    setState((prev) => {
-      if (prev.products.some((p) => p.categoryId === id)) {
-        blocked = true;
-        return prev;
-      }
-      return { ...prev, categories: prev.categories.filter((c) => c.id !== id) };
-    });
-    if (blocked) {
-      notify('មិនអាចលុបប្រភេទដែលកំពុងមានផលិតផលប្រើប្រាស់បានទេ', 'error');
-      return false;
-    }
-    notify('បានលុបប្រភេទផលិតផល', 'info');
-    return true;
-  }, [notify]);
-
-  const adjustStock = useCallback((productId: string, delta: number, reason: string) => {
-    const nowIso = new Date().toISOString();
-    setState((prev) => {
-      const target = prev.products.find((p) => p.id === productId);
-      if (!target) return prev;
-      const nextStock = Math.max(0, target.stock + delta);
-      const movement: StockMovement = {
-        id: `sm-${Date.now()}`,
-        productId,
-        productName: target.name,
-        delta,
-        resultingStock: nextStock,
-        reason: reason.trim() || (delta >= 0 ? 'បន្ថែមស្តុក' : 'កាត់ស្តុក'),
-        createdBy: prev.adminSession?.name ?? 'Admin',
-        createdAt: nowIso,
-      };
-      return {
-        ...prev,
-        products: prev.products.map((p) =>
-          p.id === productId ? { ...p, stock: nextStock, updatedAt: nowIso } : p
-        ),
-        stockMovements: [movement, ...prev.stockMovements],
-      };
-    });
-    notify('បានធ្វើបច្ចុប្បន្នភាពចំនួនស្តុក');
-  }, [notify]);
-
-  const updateOrderStatus = useCallback((orderId: string, status: OrderStatus) => {
-    const nowIso = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      orders: prev.orders.map((o) =>
-        o.id === orderId ? { ...o, status, updatedAt: nowIso } : o
-      ),
-    }));
-    notify('បានប្តូរស្ថានភាពការបញ្ជាទិញរួចរាល់');
-  }, [notify]);
-
-  const addCustomer = useCallback((input: Omit<Customer, 'id' | 'createdAt'>) => {
-    const customer: Customer = {
-      ...input,
-      id: `cust-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-    setState((prev) => ({ ...prev, customers: [customer, ...prev.customers] }));
-    notify('បានបន្ថែមអតិថិជនថ្មី');
-  }, [notify]);
-
-  const addExpense = useCallback((input: Omit<Expense, 'id' | 'createdBy'>) => {
-    setState((prev) => ({
-      ...prev,
-      expenses: [
-        {
-          ...input,
-          id: `exp-${Date.now()}`,
-          createdBy: prev.adminSession?.name ?? 'Admin',
-        },
-        ...prev.expenses,
-      ],
-    }));
-    notify('បានកត់ត្រាចំណាយថ្មីរួចរាល់');
-  }, [notify]);
-
-  const deleteExpense = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      expenses: prev.expenses.filter((e) => e.id !== id),
-    }));
-    notify('បានលុបកំណត់ត្រាចំណាយ', 'info');
-  }, [notify]);
-
-  const addStaff = useCallback((input: Omit<StaffUser, 'id' | 'createdAt'>) => {
-    const member: StaffUser = {
-      ...input,
-      id: `staff-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-    setState((prev) => ({ ...prev, staff: [...prev.staff, member] }));
-    notify('បានបន្ថែមបុគ្គលិកថ្មី');
-  }, [notify]);
-
-  const updateStaff = useCallback((id: string, updates: Partial<Omit<StaffUser, 'id' | 'createdAt'>>) => {
-    setState((prev) => ({
-      ...prev,
-      staff: prev.staff.map((s) => (s.id === id ? { ...s, ...updates } : s)),
-    }));
-    notify('បានធ្វើបច្ចុប្បន្នភាពបុគ្គលិក');
-  }, [notify]);
-
-  const deleteStaff = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      staff: prev.staff.filter((s) => s.id !== id),
-    }));
-    notify('បានដកបុគ្គលិកចេញពីបញ្ជី', 'info');
-  }, [notify]);
-
-  const updateSettings = useCallback((updates: Partial<ShopSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      settings: { ...prev.settings, ...updates },
-    }));
-    notify('បានរក្សាទុកការកំណត់ហាងរួចរាល់');
-  }, [notify]);
-
-  const resetDemoData = useCallback(() => {
-    window.localStorage.removeItem(STORAGE_KEY);
-    setState({
-      categories: SEED_CATEGORIES,
-      products: SEED_PRODUCTS,
-      cart: [],
-      orders: SEED_ORDERS,
-      customers: SEED_CUSTOMERS,
-      expenses: SEED_EXPENSES,
-      stockMovements: SEED_STOCK_MOVEMENTS,
-      staff: SEED_STAFF,
-      settings: SEED_SETTINGS,
-      inquiries: SEED_INQUIRIES,
-      adminSession: {
-        userId: 'staff-1',
-        name: 'ហេង សុវណ្ណ',
-        email: 'admin@chaphouy-pp.kh',
-        role: 'admin',
-      },
-    });
-    notify('បានស្តារទិន្នន័យគំរូដើមឡើងវិញ', 'info');
-  }, [notify]);
+  const resetDemoData = useCallback(async () => {
+    const done = ok(await run(() => api.resetDemo(), 'បានស្តារទិន្នន័យគំរូដើមឡើងវិញ', 'info'));
+    if (done) setCart([]);
+    return done;
+  }, [run]);
 
   const value = useMemo<StoreContextValue>(() => ({
-    ...state,
+    ...server,
+    cart,
+    syncStatus,
+    ready,
     toasts,
     dismissToast,
     notify,
+    refresh,
     addToCart,
     updateCartQuantity,
     removeFromCart,
     clearCart,
     placeOrder,
     submitInquiry,
+    myOrderCodes,
     loginAdmin,
     logoutAdmin,
     addProduct,
@@ -612,34 +388,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     updateSettings,
     resetDemoData,
   }), [
-    state,
-    toasts,
-    dismissToast,
-    notify,
-    addToCart,
-    updateCartQuantity,
-    removeFromCart,
-    clearCart,
-    placeOrder,
-    submitInquiry,
-    loginAdmin,
-    logoutAdmin,
-    addProduct,
-    updateProduct,
-    deleteProduct,
-    addCategory,
-    updateCategory,
-    deleteCategory,
-    adjustStock,
-    updateOrderStatus,
-    addCustomer,
-    addExpense,
-    deleteExpense,
-    addStaff,
-    updateStaff,
-    deleteStaff,
-    updateSettings,
-    resetDemoData,
+    server, cart, syncStatus, ready, toasts, dismissToast, notify, refresh, addToCart, updateCartQuantity,
+    removeFromCart, clearCart, placeOrder, submitInquiry, myOrderCodes, loginAdmin, logoutAdmin, addProduct,
+    updateProduct, deleteProduct, addCategory, updateCategory, deleteCategory, adjustStock, updateOrderStatus,
+    addCustomer, addExpense, deleteExpense, addStaff, updateStaff, deleteStaff, updateSettings, resetDemoData,
   ]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
