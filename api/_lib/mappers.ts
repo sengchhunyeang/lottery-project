@@ -1,6 +1,6 @@
 // Database rows -> the JSON shapes the app already uses (src/types.ts).
 // Keep the SELECT column lists here so every route returns the same shape.
-import type { Db } from './db';
+import type { Db } from './db.js';
 
 const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : d);
 

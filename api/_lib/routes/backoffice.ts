@@ -11,11 +11,11 @@ import {
   validatePassword,
   verifyPassword,
   type Role,
-} from '../auth';
-import { getPool, newId, query, tx } from '../db';
-import { bool, has, HttpError, int, json, oneOf, readJson, str, strList } from '../http';
-import * as m from '../mappers';
-import { resetBusinessData } from '../seed';
+} from '../auth.js';
+import { getPool, newId, query, tx } from '../db.js';
+import { bool, has, HttpError, int, json, oneOf, readJson, str, strList } from '../http.js';
+import * as m from '../mappers.js';
+import { resetBusinessData } from '../seed.js';
 
 // ---- bootstrap -----------------------------------------------------------
 // GET /api/bootstrap: everything the app needs on load. Shoppers get the

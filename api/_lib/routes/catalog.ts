@@ -1,8 +1,8 @@
 // Catalogue: categories, products and stock adjustments.
-import { requireStaff, type Role } from '../auth';
-import { newId, query, tx } from '../db';
-import { bool, has, HttpError, int, json, readJson, str, strList } from '../http';
-import { category, CATEGORY_COLS, movement, MOVEMENT_COLS, product, PRODUCT_COLS } from '../mappers';
+import { requireStaff, type Role } from '../auth.js';
+import { newId, query, tx } from '../db.js';
+import { bool, has, HttpError, int, json, readJson, str, strList } from '../http.js';
+import { category, CATEGORY_COLS, movement, MOVEMENT_COLS, product, PRODUCT_COLS } from '../mappers.js';
 
 const CATALOG_ROLES: readonly Role[] = ['admin', 'stock_manager'];
 const MAX_KHR = 100_000_000;

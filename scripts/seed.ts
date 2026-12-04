@@ -5,8 +5,8 @@
 // that is written to .env.local (never committed) and not printed.
 import { randomBytes } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
-import { getPool, tx } from '../api/_lib/db';
-import { resetBusinessData, seedStaff } from '../api/_lib/seed';
+import { getPool, tx } from '../api/_lib/db.js';
+import { resetBusinessData, seedStaff } from '../api/_lib/seed.js';
 
 const reset = process.argv.includes('--reset');
 let password = process.env.SEED_STAFF_PASSWORD ?? '';

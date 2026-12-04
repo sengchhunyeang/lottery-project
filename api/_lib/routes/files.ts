@@ -1,8 +1,8 @@
 // Product images in Neon Object Storage (private bucket "uploads").
-import { requireStaff } from '../auth';
-import { query } from '../db';
-import { HttpError, json } from '../http';
-import { BUCKET, fileUrl, getFiles } from '../storage';
+import { requireStaff } from '../auth.js';
+import { query } from '../db.js';
+import { HttpError, json } from '../http.js';
+import { BUCKET, fileUrl, getFiles } from '../storage.js';
 
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',

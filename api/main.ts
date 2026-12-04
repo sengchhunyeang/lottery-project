@@ -7,11 +7,11 @@
 //          PATCH products/:id | categories/:id | orders/:id/status | staff/:id
 //          PUT  settings
 //          DELETE products/:id | categories/:id | expenses/:id | staff/:id
-import { errorResponse, json } from './_lib/http';
-import * as bo from './_lib/routes/backoffice';
-import * as cat from './_lib/routes/catalog';
-import * as files from './_lib/routes/files';
-import * as orders from './_lib/routes/orders';
+import { errorResponse, json } from './_lib/http.js';
+import * as bo from './_lib/routes/backoffice.js';
+import * as cat from './_lib/routes/catalog.js';
+import * as files from './_lib/routes/files.js';
+import * as orders from './_lib/routes/orders.js';
 
 type Handler = (request: Request, id: string) => Promise<Response>;
 

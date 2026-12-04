@@ -8,7 +8,7 @@ import type {
   ShopSettings,
   StaffUser,
   StockMovement,
-} from '../types';
+} from '../types.js';
 
 export const ASSET_IMAGES = {
   hero: '/src/assets/images/hero_chap_houy_grill_1796220414067.jpg',

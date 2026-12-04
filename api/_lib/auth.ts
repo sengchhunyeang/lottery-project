@@ -2,8 +2,8 @@
 // HttpOnly cookie, and only the token's sha256 stored in the database.
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { query } from './db';
-import { getCookie, HttpError, isHttps } from './http';
+import { query } from './db.js';
+import { getCookie, HttpError, isHttps } from './http.js';
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 

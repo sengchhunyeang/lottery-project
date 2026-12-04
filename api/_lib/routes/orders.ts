@@ -1,8 +1,8 @@
 // Orders: public checkout and tracking, staff status changes.
-import { requireStaff } from '../auth';
-import { getPool, newId, tx } from '../db';
-import { HttpError, int, json, oneOf, readJson, str } from '../http';
-import { loadOrders } from '../mappers';
+import { requireStaff } from '../auth.js';
+import { getPool, newId, tx } from '../db.js';
+import { HttpError, int, json, oneOf, readJson, str } from '../http.js';
+import { loadOrders } from '../mappers.js';
 
 const PAYMENT_METHODS = ['cod', 'aba_khqr', 'wing'] as const;
 const STATUSES = ['pending', 'confirmed', 'delivering', 'completed', 'cancelled'] as const;

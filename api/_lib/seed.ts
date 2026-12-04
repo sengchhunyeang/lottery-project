@@ -11,8 +11,8 @@ import {
   SEED_SETTINGS,
   SEED_STAFF,
   SEED_STOCK_MOVEMENTS,
-} from '../../src/data/seed';
-import { hashPassword } from './auth';
+} from '../../src/data/seed.js';
+import { hashPassword } from './auth.js';
 
 // Replaces menu, orders, customers, stock history, expenses, messages and
 // settings with the demo data. Staff and sessions are left alone.
