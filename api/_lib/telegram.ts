@@ -132,3 +132,37 @@ export function withLink(payload: { text: string } & Record<string, unknown>, li
   }
   return { ...payload, text: `${payload.text}\n\n🔗 <a href="${escapeHtml(link.url)}">${escapeHtml(link.text)}</a>` };
 }
+
+// Sends a file (e.g. the Excel report) with an HTML caption (max 1024
+// characters) and an optional button. Same error rules as sendTelegram.
+export async function sendTelegramDocument(
+  file: { data: Buffer; name: string; type: string },
+  caption: string,
+  link?: MessageLink
+): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) throw new TelegramError('Telegram មិនទាន់បានកំណត់ (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)');
+  const form = new FormData();
+  form.set('chat_id', chatId);
+  form.set('caption', caption.slice(0, 1024));
+  form.set('parse_mode', 'HTML');
+  if (link?.url.startsWith('https://')) {
+    form.set('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: link.text, url: link.url }]] }));
+  }
+  form.set('document', new Blob([new Uint8Array(file.data)], { type: file.type }), file.name);
+  let res: Response;
+  try {
+    res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new TelegramError('មិនអាចភ្ជាប់ទៅ Telegram បានទេ');
+  }
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { description?: string } | null;
+    throw new TelegramError(`Telegram បដិសេធ (${res.status}): ${data?.description ?? 'unknown error'}`);
+  }
+}

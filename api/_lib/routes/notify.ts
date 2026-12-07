@@ -1,12 +1,12 @@
 // POST /api/notify: send a Telegram message from the back office.
 //   { type: 'test' }                                   check the bot works
 //   { type: 'summary' }                                every low / out-of-stock product in one message
-//   { type: 'report' }                                 the daily sales & expense report, now
+//   { type: 'report' }                                 the daily sales & expense report (Excel file), now
 //   { type: 'low' | 'out', name, remaining, threshold, productId? } a single stock alert (manual resend)
 // Each message carries a button that opens the stock page.
 // Automatic alerts on stock changes are sent by the server itself (stockAlerts.ts).
 import { requireStaff } from '../auth.js';
-import { buildDailyReport } from '../dailyReport.js';
+import { sendDailyReport } from '../dailyReport.js';
 import { query } from '../db.js';
 import { HttpError, int, json, oneOf, readJson, str } from '../http.js';
 import {
@@ -31,11 +31,23 @@ export async function notify(request: Request): Promise<Response> {
   let count = 0;
   const base = appBaseUrl(request);
   let link = { text: '📦 បើកទំព័រស្តុក', url: stockPageUrl(base) };
+  if (type === 'report') {
+    if (!telegramConfigured()) {
+      throw new HttpError(503, 'Telegram មិនទាន់បានកំណត់ទេ (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)');
+    }
+    try {
+      await sendDailyReport(base);
+    } catch (err) {
+      if (err instanceof TelegramError) {
+        console.error('[telegram] report failed:', err.message);
+        throw new HttpError(502, err.message);
+      }
+      throw err;
+    }
+    return json({ ok: true, count: 0 });
+  }
   if (type === 'test') {
     text = `✅ <b>សារសាកល្បង</b>\nBot ភ្ជាប់បានជោគជ័យ។\n👤 ${staff.name.replace(/[<>&]/g, '')}\n🕒 ${formatPhnomPenhTime()}`;
-  } else if (type === 'report') {
-    text = await buildDailyReport();
-    link = { text: '📊 មើលរបាយការណ៍លម្អិត', url: `${base}/admin/reports` };
   } else if (type === 'summary') {
     const rows = await query<{ name: string; stock: number; low_stock_threshold: number }>(
       `select name, stock, low_stock_threshold from products

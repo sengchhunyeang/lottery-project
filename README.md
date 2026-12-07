@@ -49,7 +49,9 @@ shows the reason; the stock change itself is always saved.
 
 ### 5. Daily sales & expense report (5pm)
 Every day at **17:00 Phnom Penh** (`0 10 * * *` UTC in `vercel.json`), Vercel Cron calls
-`/api/cron/daily-report`, which sends today's revenue, orders, expenses and net profit,
-plus the 7-day trend (និន្នាការចំណូលលក់ និងចំណាយ). Set `CRON_SECRET` in Vercel to any long
+`/api/cron/daily-report`, which sends a designed **Excel file** (`sales-report-YYYY-MM-DD.xlsx`)
+with a short summary as its caption. Sheets: **សង្ខេប** (today's KPIs + 7-day
+និន្នាការចំណូលលក់ និងចំណាយ with data bars and SUM formulas), **ការបញ្ជាទិញថ្ងៃនេះ**,
+**ចំណាយ ៧ ថ្ងៃ** and **ស្តុក**. Built with `exceljs` in `api/_lib/reportExcel.ts`. Set `CRON_SECRET` in Vercel to any long
 random string: Vercel sends it with each cron call, and the endpoint refuses calls without it.
 **📊 ផ្ញើរបាយការណ៍ឥឡូវ** on the settings page sends the same report immediately.

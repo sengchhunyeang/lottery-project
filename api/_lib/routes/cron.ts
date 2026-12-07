@@ -3,9 +3,9 @@
 // "Authorization: Bearer <CRON_SECRET>"; without the right secret the call
 // is refused, so nobody else can trigger messages.
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { buildDailyReport } from '../dailyReport.js';
+import { sendDailyReport } from '../dailyReport.js';
 import { HttpError, json } from '../http.js';
-import { appBaseUrl, sendTelegram, telegramConfigured } from '../telegram.js';
+import { appBaseUrl, telegramConfigured } from '../telegram.js';
 
 const digest = (s: string) => createHash('sha256').update(s).digest();
 
@@ -19,9 +19,8 @@ function requireCronSecret(request: Request): void {
 export async function dailyReport(request: Request): Promise<Response> {
   requireCronSecret(request);
   if (!telegramConfigured()) throw new HttpError(503, 'Telegram is not configured');
-  const text = await buildDailyReport();
   try {
-    await sendTelegram(text, { text: '📊 មើលរបាយការណ៍លម្អិត', url: `${appBaseUrl(request)}/admin/reports` });
+    await sendDailyReport(appBaseUrl(request));
   } catch (err) {
     console.error('[cron] daily report failed:', err instanceof Error ? err.message : err);
     throw new HttpError(502, 'Telegram send failed');
