@@ -69,7 +69,7 @@ export interface TelegramReport {
   error?: string;
 }
 
-export type TelegramMessageType = 'test' | 'summary';
+export type TelegramMessageType = 'test' | 'summary' | 'report';
 
 export const api = {
   bootstrap: () => call<Bootstrap>('GET', 'bootstrap'),

@@ -28,6 +28,8 @@ App ត្រូវការ variables ទាំងនេះ (ទាញពី Ne
 | `SEED_STAFF_PASSWORD` | ពាក្យសម្ងាត់ demo staff (`db:seed`) | ❌ |
 | `TELEGRAM_BOT_TOKEN` | Bot ផ្ញើការជូនដំណឹងស្តុក (មើល README) | ✅ |
 | `TELEGRAM_CHAT_ID` | Chat/Group ទទួលការជូនដំណឹង | ✅ |
+| `APP_URL` | Link ក្នុងសារ Telegram | ✅ |
+| `CRON_SECRET` | ការពារ cron របាយការណ៍ម៉ោង ៥ ល្ងាច | ✅ |
 
 > ⚠️ កុំ commit `.env.local` — វាត្រូវបាន ignore រួចហើយក្នុង `.gitignore`។
 

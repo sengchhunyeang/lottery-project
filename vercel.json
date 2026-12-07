@@ -1,4 +1,7 @@
 {
+  "crons": [
+    { "path": "/api/cron/daily-report", "schedule": "0 10 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/main?__path=:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

@@ -373,6 +373,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (r) {
       notify(type === 'test'
         ? 'បានផ្ញើសារសាកល្បងទៅ Telegram'
+        : type === 'report'
+        ? 'បានផ្ញើរបាយការណ៍ចំណូល និងចំណាយទៅ Telegram'
         : `បានផ្ញើសង្ខេបស្តុកទៅ Telegram (${r.count} មុខ)`);
     } else {
       console.error('[telegram] send failed:', type);

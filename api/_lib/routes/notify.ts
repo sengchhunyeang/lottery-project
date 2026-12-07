@@ -1,10 +1,12 @@
 // POST /api/notify: send a Telegram message from the back office.
 //   { type: 'test' }                                   check the bot works
 //   { type: 'summary' }                                every low / out-of-stock product in one message
+//   { type: 'report' }                                 the daily sales & expense report, now
 //   { type: 'low' | 'out', name, remaining, threshold, productId? } a single stock alert (manual resend)
 // Each message carries a button that opens the stock page.
 // Automatic alerts on stock changes are sent by the server itself (stockAlerts.ts).
 import { requireStaff } from '../auth.js';
+import { buildDailyReport } from '../dailyReport.js';
 import { query } from '../db.js';
 import { HttpError, int, json, oneOf, readJson, str } from '../http.js';
 import {
@@ -18,7 +20,7 @@ import {
   TelegramError,
 } from '../telegram.js';
 
-const TYPES = ['test', 'summary', 'low', 'out'] as const;
+const TYPES = ['test', 'summary', 'report', 'low', 'out'] as const;
 
 export async function notify(request: Request): Promise<Response> {
   const staff = await requireStaff(request, ['admin', 'stock_manager']);
@@ -31,6 +33,9 @@ export async function notify(request: Request): Promise<Response> {
   let link = { text: '📦 បើកទំព័រស្តុក', url: stockPageUrl(base) };
   if (type === 'test') {
     text = `✅ <b>សារសាកល្បង</b>\nBot ភ្ជាប់បានជោគជ័យ។\n👤 ${staff.name.replace(/[<>&]/g, '')}\n🕒 ${formatPhnomPenhTime()}`;
+  } else if (type === 'report') {
+    text = await buildDailyReport();
+    link = { text: '📊 មើលរបាយការណ៍លម្អិត', url: `${base}/admin/reports` };
   } else if (type === 'summary') {
     const rows = await query<{ name: string; stock: number; low_stock_threshold: number }>(
       `select name, stock, low_stock_threshold from products

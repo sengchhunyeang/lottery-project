@@ -46,3 +46,10 @@ In the back office, open **ការកំណត់ → ការជូនដំ
 **📨 ផ្ញើសារសាកល្បង** (send test message). **📋 សង្ខេបប្រចាំថ្ងៃ** (also on the stock page)
 sends one list of every low / out-of-stock product. If sending fails, a red toast
 shows the reason; the stock change itself is always saved.
+
+### 5. Daily sales & expense report (5pm)
+Every day at **17:00 Phnom Penh** (`0 10 * * *` UTC in `vercel.json`), Vercel Cron calls
+`/api/cron/daily-report`, which sends today's revenue, orders, expenses and net profit,
+plus the 7-day trend (និន្នាការចំណូលលក់ និងចំណាយ). Set `CRON_SECRET` in Vercel to any long
+random string: Vercel sends it with each cron call, and the endpoint refuses calls without it.
+**📊 ផ្ញើរបាយការណ៍ឥឡូវ** on the settings page sends the same report immediately.

@@ -2,6 +2,7 @@
 // /api/main?__path=<path>; the Vite dev server does the same (vite.config.ts).
 //
 // Public:  GET  health | bootstrap | orders/track?code= | file?key=
+// Cron:    GET  cron/daily-report (Bearer CRON_SECRET)
 //          POST orders | inquiries | auth/login | auth/logout
 // Staff:   POST products | categories | stock/adjust | customers | expenses | staff | upload | admin/reset-demo
 //          PATCH products/:id | categories/:id | orders/:id/status | staff/:id
@@ -9,6 +10,7 @@
 //          DELETE products/:id | categories/:id | expenses/:id | staff/:id
 import { errorResponse, json } from './_lib/http.js';
 import * as bo from './_lib/routes/backoffice.js';
+import * as cron from './_lib/routes/cron.js';
 import * as cat from './_lib/routes/catalog.js';
 import * as files from './_lib/routes/files.js';
 import * as notify from './_lib/routes/notify.js';
@@ -48,6 +50,7 @@ const ROUTES: [string, string, Handler][] = [
   ['POST', 'inquiries', (r) => bo.createInquiry(r)],
   ['POST', 'admin/reset-demo', (r) => bo.resetDemo(r)],
   ['POST', 'notify', (r) => notify.notify(r)],
+  ['GET', 'cron/daily-report', (r) => cron.dailyReport(r)],
 ];
 
 function routePath(request: Request): string {
