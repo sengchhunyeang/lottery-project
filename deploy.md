@@ -83,6 +83,9 @@ vercel --prod            # deploy production
 - [ ] Login admin ជាមួយ staff account បាន
 - [ ] Upload រូបភាពផលិតផល ហើយរូបបង្ហាញ (`AWS_*` ត្រឹមត្រូវ)
 - [ ] បញ្ជាទិញសាកល្បង ហើយតាមដានវានៅ Track Order
+- [ ] **ការកំណត់ → ៣. Telegram → 📨 ផ្ញើសារសាកល្បង** ហើយសារចូល group (`TELEGRAM_*` ត្រឹមត្រូវ)
+- [ ] **📋 សង្ខេបប្រចាំថ្ងៃ** និង **📊 ផ្ញើរបាយការណ៍ឥឡូវ** ផ្ញើបាន ហើយប៊ូតុងក្នុងសារបើក website ត្រឹមត្រូវ (`APP_URL`)
+- [ ] Vercel → **Settings → Cron Jobs** មាន `/api/cron/daily-report` (`0 10 * * *` = ម៉ោង ៥ ល្ងាចភ្នំពេញ)
 
 ## 6. ការដោះស្រាយបញ្ហា (Troubleshooting)
 
@@ -93,6 +96,11 @@ vercel --prod            # deploy production
 | `relation "..." does not exist` | មិនទាន់រត់ `npm run db:migrate` លើ database ត្រឹមត្រូវ |
 | Refresh ទំព័រចេញ 404 | `vercel.json` មិនត្រូវបាន deploy ឬត្រូវបានកែ |
 | ប្តូរ env ហើយមិនមានឥទ្ធិពល | ត្រូវ **Redeploy** បន្ទាប់ពីកែ Environment Variables |
+| `Telegram មិនទាន់បានកំណត់ទេ` | ខ្វះ `TELEGRAM_BOT_TOKEN` ឬ `TELEGRAM_CHAT_ID` លើ Vercel |
+| `Telegram បដិសេធ (400): chat not found` | `TELEGRAM_CHAT_ID` ខុស ឬ bot មិនទាន់នៅក្នុង group |
+| `Telegram បដិសេធ (401)` | Token ខុស ឬត្រូវបាន `/revoke` នៅ @BotFather |
+| ម៉ោង ៥ ល្ងាច គ្មានរបាយការណ៍ | ខ្វះ `CRON_SECRET` ឬមើល **Cron Jobs → logs** (Hobby plan អាចយឺតរហូតដល់ ៥:៥៩) |
+| ស្តុកធ្លាក់ តែគ្មានការជូនដំណឹង | ផ្ញើតែពេល*ឆ្លង*កម្រិតម្តងប៉ុណ្ណោះ; មិនទាន់រត់ migration `002` |
 
 ## 7. បន្ថែម Migration ថ្មី
 
