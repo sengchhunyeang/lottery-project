@@ -2,7 +2,10 @@
 import { requireStaff } from '../auth.js';
 import { getPool, newId, tx } from '../db.js';
 import { HttpError, int, json, oneOf, readJson, str } from '../http.js';
+import { waitUntil } from '@vercel/functions';
 import { loadOrders } from '../mappers.js';
+import { appBaseUrl } from '../telegram.js';
+import { checkStockAlerts, sendStockAlerts, type PendingAlert } from '../stockAlerts.js';
 
 const PAYMENT_METHODS = ['cod', 'aba_khqr', 'wing'] as const;
 const STATUSES = ['pending', 'confirmed', 'delivering', 'completed', 'cancelled'] as const;
@@ -109,10 +112,14 @@ export async function placeOrder(request: Request): Promise<Response> {
         [newId('sm'), id, p.name, -qty, p.stock - qty, `លក់ចេញតាមការបញ្ជាទិញ ${code}`, SYSTEM_USER]
       );
     }
-    return (await loadOrders(db, 'id = $1', [orderId]))[0];
+    const alerts = await checkStockAlerts(db, [...wanted.keys()]);
+    return { order: (await loadOrders(db, 'id = $1', [orderId]))[0], alerts };
   });
 
-  return json({ order: created }, 201);
+  // The shopper should not wait for Telegram (or see its errors): send in the
+  // background; sendStockAlerts logs failures and never throws.
+  if (created.alerts.length > 0) waitUntil(sendStockAlerts(created.alerts, appBaseUrl(request)));
+  return json({ order: created.order }, 201);
 }
 
 // GET /api/orders/track?code=CH-2026-1002: public order status. Leaves out
@@ -134,6 +141,7 @@ export async function updateOrderStatus(request: Request, id: string): Promise<R
   const staff = await requireStaff(request, ['admin', 'cashier', 'delivery']);
   const body = await readJson(request);
   const status = oneOf(body, 'status', STATUSES);
+  let alerts: PendingAlert[] = [];
   const updated = await tx(async (db) => {
     const { rows: [current] } = await db.query('select status, code from orders where id = $1 for update', [id]);
     if (!current) throw new HttpError(404, 'រកមិនឃើញការបញ្ជាទិញ');
@@ -158,8 +166,11 @@ export async function updateOrderStatus(request: Request, id: string): Promise<R
           [newId('sm'), it.product_id, p.name, it.qty, p.stock, `ត្រឡប់ស្តុកវិញ ពេលបោះបង់ ${current.code}`, staff.name]
         );
       }
+      // Stock went back up: clears alert flags if restocked above the threshold.
+      alerts = await checkStockAlerts(db, items.map((it) => it.product_id));
     }
     return (await loadOrders(db, 'id = $1', [id]))[0];
   });
-  return json({ order: updated });
+  const telegram = await sendStockAlerts(alerts, appBaseUrl(request));
+  return json({ order: updated, telegram });
 }

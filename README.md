@@ -18,3 +18,31 @@ View your app in AI Studio: https://ai.studio/apps/9d6939e0-aa29-4ee7-8f04-fe429
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Low-stock alerts on Telegram
+
+When a product's stock drops to or below its alert threshold (កម្រិតជូនដំណឹង), the
+server sends one message to a Telegram chat. A second message goes out when it
+reaches 0. Restocking above the threshold re-arms both alerts. The bot token
+stays on the server: the browser never sees it.
+
+### 1. Create the bot
+1. In Telegram, open **@BotFather** and send `/newbot`.
+2. Pick a name and a username ending in `bot`.
+3. BotFather replies with a token like `123456789:AA...`. This is `TELEGRAM_BOT_TOKEN`. Keep it secret.
+
+### 2. Get the chat_id
+1. Add the bot to the group that should receive alerts (or open a private chat with it) and send any message, e.g. `hi`.
+2. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser.
+3. Find `"chat":{"id": ...}`. That number is `TELEGRAM_CHAT_ID` (group ids start with `-100`).
+
+### 3. Set the environment variables
+- **Local:** add both to `.env.local` (see `.env.example`). `.env*` files are git-ignored.
+- **Vercel:** Project → Settings → Environment Variables → add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then redeploy.
+- Run the migration once so the per-product alert flags exist: `npm run db:migrate`.
+
+### 4. Check it works
+In the back office, open **ការកំណត់ → ការជូនដំណឹងស្តុកតាម Telegram** and press
+**📨 ផ្ញើសារសាកល្បង** (send test message). **📋 សង្ខេបប្រចាំថ្ងៃ** (also on the stock page)
+sends one list of every low / out-of-stock product. If sending fails, a red toast
+shows the reason; the stock change itself is always saved.

@@ -5,7 +5,14 @@ import { AdminLayout } from '../../components/AdminLayout';
 import type { CurrencyMode } from '../../types';
 
 export function AdminSettingsPage() {
-  const { settings, updateSettings, resetDemoData, adminSession } = useStore();
+  const { settings, updateSettings, resetDemoData, adminSession, sendTelegram } = useStore();
+  const [telegramBusy, setTelegramBusy] = useState<'test' | 'summary' | null>(null);
+  const canUseTelegram = adminSession?.role === 'admin' || adminSession?.role === 'stock_manager';
+  const runTelegram = async (type: 'test' | 'summary') => {
+    setTelegramBusy(type);
+    await sendTelegram(type);
+    setTelegramBusy(null);
+  };
   const [confirmReset, setConfirmReset] = useState(false);
   const isAdmin = adminSession?.role === 'admin';
   const [shopName, setShopName] = useState(settings.shopName);
@@ -207,6 +214,37 @@ export function AdminSettingsPage() {
             </div>
           </div>
         </section>
+
+        {/* Telegram low-stock alerts */}
+        {canUseTelegram && (
+          <section className="bg-white border border-line rounded-xl p-6 space-y-4">
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-ink">៣. ការជូនដំណឹងស្តុកតាម Telegram</h2>
+              <p className="text-xs text-muted">
+                ប្រព័ន្ធផ្ញើសារទៅ Telegram ដោយស្វ័យប្រវត្តិ ពេលស្តុកធ្លាក់ដល់កម្រិតជូនដំណឹង និងពេលអស់ស្តុក។
+                Bot token ត្រូវកំណត់នៅលើម៉ាស៊ីនមេ (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)។
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={telegramBusy !== null}
+                onClick={() => runTelegram('test')}
+                className="px-4 py-2.5 text-xs font-semibold text-ink-2 bg-white border border-line hover:border-ink rounded-lg transition-colors disabled:opacity-60"
+              >
+                {telegramBusy === 'test' ? 'កំពុងផ្ញើ...' : '📨 ផ្ញើសារសាកល្បង'}
+              </button>
+              <button
+                type="button"
+                disabled={telegramBusy !== null}
+                onClick={() => runTelegram('summary')}
+                className="px-4 py-2.5 text-xs font-semibold text-ink-2 bg-white border border-line hover:border-ink rounded-lg transition-colors disabled:opacity-60"
+              >
+                {telegramBusy === 'summary' ? 'កំពុងផ្ញើ...' : '📋 សង្ខេបប្រចាំថ្ងៃ'}
+              </button>
+            </div>
+          </section>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <button

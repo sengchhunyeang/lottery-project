@@ -26,6 +26,8 @@ App ត្រូវការ variables ទាំងនេះ (ទាញពី Ne
 | `AWS_ENDPOINT_URL_S3` | Object Storage | ✅ |
 | `AWS_REGION` | Object Storage | ✅ |
 | `SEED_STAFF_PASSWORD` | ពាក្យសម្ងាត់ demo staff (`db:seed`) | ❌ |
+| `TELEGRAM_BOT_TOKEN` | Bot ផ្ញើការជូនដំណឹងស្តុក (មើល README) | ✅ |
+| `TELEGRAM_CHAT_ID` | Chat/Group ទទួលការជូនដំណឹង | ✅ |
 
 > ⚠️ កុំ commit `.env.local` — វាត្រូវបាន ignore រួចហើយក្នុង `.gitignore`។
 

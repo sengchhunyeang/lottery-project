@@ -50,6 +50,10 @@ export async function resetBusinessData(db: PoolClient): Promise<void> {
        p.description, p.spiceOptions, p.imageUrl, p.featured, p.active, p.createdAt, p.updatedAt]
     );
   }
+  // Demo products that start low count as already alerted (see stockAlerts.ts).
+  await db.query(
+    'update products set low_alert_sent = stock <= low_stock_threshold, out_alert_sent = stock = 0'
+  );
   for (const c of SEED_CUSTOMERS) {
     await db.query(
       `insert into customers (id, name, phone, address, note, created_at) values ($1, $2, $3, $4, $5, $6)

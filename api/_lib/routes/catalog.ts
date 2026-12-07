@@ -3,6 +3,8 @@ import { requireStaff, type Role } from '../auth.js';
 import { newId, query, tx } from '../db.js';
 import { bool, has, HttpError, int, json, readJson, str, strList } from '../http.js';
 import { category, CATEGORY_COLS, movement, MOVEMENT_COLS, product, PRODUCT_COLS } from '../mappers.js';
+import { appBaseUrl } from '../telegram.js';
+import { checkStockAlerts, sendStockAlerts } from '../stockAlerts.js';
 
 const CATALOG_ROLES: readonly Role[] = ['admin', 'stock_manager'];
 const MAX_KHR = 100_000_000;
@@ -100,6 +102,9 @@ export async function createProduct(request: Request): Promise<Response> {
         [newId('sm'), id, row.name, row.stock, staff.name]
       );
     }
+    // A new product starts out "already alerted" if it is created low: no
+    // alert for that, only for later crossings.
+    await checkStockAlerts(db, [id]);
     return row;
   });
   return json({ product: product(created) }, 201);
@@ -126,9 +131,11 @@ export async function updateProduct(request: Request, id: string): Promise<Respo
         [newId('sm'), id, row.name, row.stock - before.stock, row.stock, staff.name]
       );
     }
-    return row;
+    // Stock or threshold may have changed.
+    return { row, alerts: await checkStockAlerts(db, [id]) };
   });
-  return json({ product: product(updated) });
+  const telegram = await sendStockAlerts(updated.alerts, appBaseUrl(request));
+  return json({ product: product(updated.row), telegram });
 }
 
 export async function deleteProduct(request: Request, id: string): Promise<Response> {
@@ -159,7 +166,9 @@ export async function adjustStock(request: Request): Promise<Response> {
        values ($1, $2, $3, $4, $5, $6, $7) returning ${MOVEMENT_COLS}`,
       [newId('sm'), productId, row.name, row.stock - before.stock, row.stock, reason, staff.name]
     );
-    return { product: product(row), movement: movement(m) };
+    const alerts = await checkStockAlerts(db, [productId]);
+    return { product: product(row), movement: movement(m), alerts };
   });
-  return json(result);
+  const telegram = await sendStockAlerts(result.alerts, appBaseUrl(request));
+  return json({ product: result.product, movement: result.movement, telegram });
 }

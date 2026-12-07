@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SEED_SETTINGS } from '../data/seed';
-import { api, ApiError, type Bootstrap, type ProductInput } from '../lib/api';
+import { api, ApiError, type Bootstrap, type ProductInput, type TelegramMessageType, type TelegramReport } from '../lib/api';
 import type {
   AdminSession,
   CartItem,
@@ -92,6 +92,8 @@ interface StoreContextValue extends ServerState {
   deleteStaff: (id: string) => Promise<boolean>;
   updateSettings: (updates: Partial<ShopSettings>) => Promise<boolean>;
   resetDemoData: () => Promise<boolean>;
+  // Telegram (bot token lives on the server)
+  sendTelegram: (type: TelegramMessageType) => Promise<boolean>;
 }
 
 const EMPTY: ServerState = {
@@ -216,6 +218,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(timer);
   }, [isStaff, refresh]);
 
+  // Stock changes report the low-stock alerts they sent. The change itself
+  // already succeeded; a Telegram failure only gets a toast and a log line.
+  const reportTelegram = useCallback((t: TelegramReport | undefined) => {
+    if (!t) return;
+    if (t.failed > 0) {
+      console.error('[telegram] stock alert failed:', t.error);
+      notify(`ផ្ញើការជូនដំណឹង Telegram មិនបាន: ${t.error ?? ''}`, 'error');
+    } else if (t.sent > 0) {
+      notify(`📨 បានផ្ញើការជូនដំណឹងស្តុកទៅ Telegram (${t.sent})`, 'info');
+    }
+  }, [notify]);
+
   // Runs a server change; on success reloads the data and shows `message`.
   // On failure shows the server's (Khmer) error and resolves to null.
   const run = useCallback(async <T,>(fn: () => Promise<T>, message?: string, tone: ToastItem['tone'] = 'success'): Promise<T | null> => {
@@ -223,6 +237,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const result = await fn();
       await refresh();
       if (message) notify(message, tone);
+      reportTelegram((result as { telegram?: TelegramReport } | null)?.telegram);
       return result;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -230,7 +245,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (err instanceof ApiError && err.status === 401) void refresh(); // session expired
       return null;
     }
-  }, [notify, refresh]);
+  }, [notify, refresh, reportTelegram]);
 
   // ---- cart (this browser only) -----------------------------------------
   const addToCart = useCallback((productId: string, quantity = 1, spiceOption?: string) => {
@@ -353,6 +368,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return done;
   }, [run]);
 
+  const sendTelegram = useCallback(async (type: TelegramMessageType) => {
+    const r = await run(() => api.sendTelegram(type));
+    if (r) {
+      notify(type === 'test'
+        ? 'បានផ្ញើសារសាកល្បងទៅ Telegram'
+        : `បានផ្ញើសង្ខេបស្តុកទៅ Telegram (${r.count} មុខ)`);
+    } else {
+      console.error('[telegram] send failed:', type);
+    }
+    return r !== null;
+  }, [run, notify]);
+
   const value = useMemo<StoreContextValue>(() => ({
     ...server,
     cart,
@@ -387,11 +414,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     deleteStaff,
     updateSettings,
     resetDemoData,
+    sendTelegram,
   }), [
     server, cart, syncStatus, ready, toasts, dismissToast, notify, refresh, addToCart, updateCartQuantity,
     removeFromCart, clearCart, placeOrder, submitInquiry, myOrderCodes, loginAdmin, logoutAdmin, addProduct,
     updateProduct, deleteProduct, addCategory, updateCategory, deleteCategory, adjustStock, updateOrderStatus,
-    addCustomer, addExpense, deleteExpense, addStaff, updateStaff, deleteStaff, updateSettings, resetDemoData,
+    addCustomer, addExpense, deleteExpense, addStaff, updateStaff, deleteStaff, updateSettings, resetDemoData, sendTelegram,
   ]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

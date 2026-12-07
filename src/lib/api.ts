@@ -62,6 +62,15 @@ export interface Bootstrap {
 
 export type ProductInput = Omit<Product, 'id' | 'createdAt' | 'updatedAt'>;
 
+// Result of the automatic low-stock Telegram alerts a stock change triggered.
+export interface TelegramReport {
+  sent: number;
+  failed: number;
+  error?: string;
+}
+
+export type TelegramMessageType = 'test' | 'summary';
+
 export const api = {
   bootstrap: () => call<Bootstrap>('GET', 'bootstrap'),
 
@@ -79,11 +88,11 @@ export const api = {
   }) => call<{ order: Order }>('POST', 'orders', input),
   trackOrder: (code: string) => call<{ order: Order }>('GET', `orders/track?code=${encodeURIComponent(code)}`),
   setOrderStatus: (id: string, status: OrderStatus) =>
-    call<{ order: Order }>('PATCH', `orders/${encodeURIComponent(id)}/status`, { status }),
+    call<{ order: Order; telegram?: TelegramReport }>('PATCH', `orders/${encodeURIComponent(id)}/status`, { status }),
 
   createProduct: (p: ProductInput) => call<{ product: Product }>('POST', 'products', p),
   updateProduct: (id: string, p: Partial<ProductInput>) =>
-    call<{ product: Product }>('PATCH', `products/${encodeURIComponent(id)}`, p),
+    call<{ product: Product; telegram?: TelegramReport }>('PATCH', `products/${encodeURIComponent(id)}`, p),
   deleteProduct: (id: string) => call<{ ok: true }>('DELETE', `products/${encodeURIComponent(id)}`),
 
   createCategory: (c: Omit<Category, 'id' | 'createdAt'>) => call<{ category: Category }>('POST', 'categories', c),
@@ -92,7 +101,7 @@ export const api = {
   deleteCategory: (id: string) => call<{ ok: true }>('DELETE', `categories/${encodeURIComponent(id)}`),
 
   adjustStock: (productId: string, delta: number, reason: string) =>
-    call<{ product: Product; movement: StockMovement }>('POST', 'stock/adjust', { productId, delta, reason }),
+    call<{ product: Product; movement: StockMovement; telegram?: TelegramReport }>('POST', 'stock/adjust', { productId, delta, reason }),
 
   createCustomer: (c: Omit<Customer, 'id' | 'createdAt'>) => call<{ customer: Customer }>('POST', 'customers', c),
   createExpense: (e: Omit<Expense, 'id' | 'createdBy'>) => call<{ expense: Expense }>('POST', 'expenses', e),
@@ -107,6 +116,8 @@ export const api = {
   updateSettings: (s: Partial<ShopSettings>) => call<{ settings: ShopSettings }>('PUT', 'settings', s),
   createInquiry: (q: Omit<ContactInquiry, 'id' | 'createdAt'>) => call<{ inquiry: ContactInquiry }>('POST', 'inquiries', q),
   resetDemo: () => call<{ ok: true }>('POST', 'admin/reset-demo', {}),
+  // The bot token stays on the server; the browser only names the message.
+  sendTelegram: (type: TelegramMessageType) => call<{ ok: true; count: number }>('POST', 'notify', { type }),
 };
 
 // Product image upload to Neon Object Storage (staff only).

@@ -1,15 +1,38 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Plus, Minus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { AdminLayout } from '../../components/AdminLayout';
-import { getStockHealth, getStockHealthLabel } from '../../utils/commerce';
+import { useRouter } from '../../lib/router';
+import { getStockHealth, type StockHealth } from '../../utils/commerce';
 
 type StockFilter = 'all' | 'alerts' | 'out';
 
+// Status badge in the stock table: OK (green), low (orange), out (red).
+const STATUS_BADGE: Record<StockHealth, { label: string; className: string }> = {
+  in_stock: { label: 'គ្រប់គ្រាន់', className: 'bg-[#DCFCE7] text-[#15803D]' },
+  low_stock: { label: 'ជិតអស់', className: 'bg-[#FFEDD5] text-[#C2410C]' },
+  out_of_stock: { label: 'អស់ស្តុក', className: 'bg-[#FEE2E2] text-[#B91C1C]' },
+};
+
 export function AdminInventoryPage() {
-  const { products, stockMovements, adjustStock } = useStore();
-  const [filter, setFilter] = useState<StockFilter>('all');
+  const { products, stockMovements, adjustStock, sendTelegram } = useStore();
+  const [sendingSummary, setSendingSummary] = useState(false);
+  const { query } = useRouter();
+  const [filter, setFilter] = useState<StockFilter>(query.get('filter') === 'alerts' ? 'alerts' : 'all');
   const [selectedProductId, setSelectedProductId] = useState(products[0]?.id ?? '');
+  const adjustQtyRef = useRef<HTMLInputElement>(null);
+
+  // Opened from a Telegram alert (/admin/inventory?product=<id>): preselect
+  // that product in the adjust form, highlight its row, jump to the form.
+  const linkedProductId = query.get('product') ?? '';
+  const linkedExists = products.some((p) => p.id === linkedProductId);
+  useEffect(() => {
+    if (!linkedExists) return;
+    setSelectedProductId(linkedProductId);
+    const input = adjustQtyRef.current;
+    input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    input?.focus({ preventScroll: true });
+  }, [linkedProductId, linkedExists]);
   const [deltaAmount, setDeltaAmount] = useState('15');
   const [reason, setReason] = useState('នាំចូលស្តុកបន្ថែមប្រចាំថ្ងៃ');
 
@@ -62,6 +85,7 @@ export function AdminInventoryPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Stock Table */}
           <div className="lg:col-span-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1.5 p-1 bg-hover rounded-lg w-fit">
               {(
                 [
@@ -84,6 +108,19 @@ export function AdminInventoryPage() {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              disabled={sendingSummary}
+              onClick={async () => {
+                setSendingSummary(true);
+                await sendTelegram('summary');
+                setSendingSummary(false);
+              }}
+              className="px-3.5 py-2 text-xs font-semibold text-ink-2 bg-white border border-line hover:border-ink rounded-lg whitespace-nowrap disabled:opacity-60"
+            >
+              {sendingSummary ? 'កំពុងផ្ញើ...' : '📋 សង្ខេបប្រចាំថ្ងៃ'}
+            </button>
+            </div>
 
             <div className="bg-white border border-line rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
@@ -101,7 +138,10 @@ export function AdminInventoryPage() {
                     {filtered.map((p) => {
                       const health = getStockHealth(p);
                       return (
-                        <tr key={p.id} className="hover:bg-page/70">
+                        <tr
+                          key={p.id}
+                          className={p.id === linkedProductId ? 'bg-[#FFF7ED]' : 'hover:bg-page/70'}
+                        >
                           <td className="px-5 py-3.5">
                             <p className="font-medium text-ink">{p.name}</p>
                             <p className="text-xs font-mono text-muted">{p.sku}</p>
@@ -114,15 +154,9 @@ export function AdminInventoryPage() {
                           </td>
                           <td className="px-5 py-3.5 text-xs font-medium">
                             <span
-                              className={
-                                health === 'out_of_stock'
-                                  ? 'text-[#B91C1C]'
-                                  : health === 'low_stock'
-                                  ? 'text-[#B45309]'
-                                  : 'text-[#15803D]'
-                              }
+                              className={`inline-block px-2 py-0.5 rounded-full whitespace-nowrap ${STATUS_BADGE[health].className}`}
                             >
-                              {getStockHealthLabel(health)}
+                              {STATUS_BADGE[health].label}
                             </span>
                           </td>
                           <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -182,6 +216,7 @@ export function AdminInventoryPage() {
                     ចំនួន
                   </label>
                   <input
+                    ref={adjustQtyRef}
                     id="inv-qty"
                     type="number"
                     min="1"

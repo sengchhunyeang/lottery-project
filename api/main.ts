@@ -11,6 +11,7 @@ import { errorResponse, json } from './_lib/http.js';
 import * as bo from './_lib/routes/backoffice.js';
 import * as cat from './_lib/routes/catalog.js';
 import * as files from './_lib/routes/files.js';
+import * as notify from './_lib/routes/notify.js';
 import * as orders from './_lib/routes/orders.js';
 
 type Handler = (request: Request, id: string) => Promise<Response>;
@@ -46,6 +47,7 @@ const ROUTES: [string, string, Handler][] = [
   ['PUT', 'settings', (r) => bo.updateSettings(r)],
   ['POST', 'inquiries', (r) => bo.createInquiry(r)],
   ['POST', 'admin/reset-demo', (r) => bo.resetDemo(r)],
+  ['POST', 'notify', (r) => notify.notify(r)],
 ];
 
 function routePath(request: Request): string {
