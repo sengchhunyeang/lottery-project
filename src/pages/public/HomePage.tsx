@@ -6,10 +6,12 @@ import { PublicLayout } from '../../components/PublicLayout';
 import { ProductCard } from '../../components/ProductCard';
 import { ImageWithFallback } from '../../components/ImageWithFallback';
 import { formatMoney } from '../../utils/commerce';
+import { telegramFirstName } from '../../lib/telegramWebApp';
 
 export function HomePage() {
   const { products, categories, settings } = useStore();
   const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
+  const firstName = telegramFirstName(); // '' outside Telegram
 
   const featuredProducts = products
     .filter((p) => p.active && p.featured)
@@ -21,6 +23,9 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-5 flex flex-col justify-center space-y-6">
+            {firstName && (
+              <p className="text-base font-semibold text-ink">សួស្តី {firstName} 👋</p>
+            )}
             <p className="text-xs font-medium text-brand-deep">
               ភ្នំពេញ · អាំងធ្យូងក្ដៅថ្មីៗរៀងរាល់ថ្ងៃ
             </p>

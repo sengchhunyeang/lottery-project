@@ -2,14 +2,31 @@ import React, { useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { Link, useRouter } from '../lib/router';
 import { useStore } from '../context/StoreContext';
-import { calculateCartTotals } from '../utils/commerce';
+import { calculateCartTotals, formatMoney } from '../utils/commerce';
+import { type MainButtonConfig, useTelegramMainButton } from '../lib/useTelegramMainButton';
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
-  const { pathname } = useRouter();
+interface PublicLayoutProps {
+  children: React.ReactNode;
+  // Telegram's bottom button for this page. Leave out for the default
+  // ("view cart" when the cart has items); null hides it.
+  mainButton?: MainButtonConfig | null;
+}
+
+export function PublicLayout({ children, mainButton }: PublicLayoutProps) {
+  const { pathname, navigate } = useRouter();
   const { cart, products, settings, toasts, dismissToast } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const { itemCount } = calculateCartTotals(cart, products, settings);
+  const { itemCount, totalKhr } = calculateCartTotals(cart, products, settings);
+
+  const viewCart: MainButtonConfig | null =
+    itemCount > 0
+      ? {
+          text: `🛒 មើលរទេះ (${itemCount}) · ${formatMoney(totalKhr, settings.currency, settings.exchangeRate)}`,
+          onClick: () => navigate('/cart'),
+        }
+      : null;
+  useTelegramMainButton(mainButton === undefined ? viewCart : mainButton);
 
   const navItems = [
     { to: '/products', label: 'បញ្ជីចាបហួយ' },
@@ -115,7 +132,8 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-line bg-hover mt-20">
+      {/* Hidden inside Telegram: staff/test links do not belong in the Mini App */}
+      <footer className="tg-hide border-t border-line bg-hover mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
             <div className="md:col-span-2 space-y-3">
@@ -163,7 +181,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       {toasts.length > 0 && (
         <div
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-2 sm:max-w-sm"
         >
           {toasts.map((t) => (
             <div

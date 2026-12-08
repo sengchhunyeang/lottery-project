@@ -19,6 +19,24 @@ View your app in AI Studio: https://ai.studio/apps/9d6939e0-aa29-4ee7-8f04-fe429
 3. Run the app:
    `npm run dev`
 
+## Telegram Mini App (shop inside Telegram)
+
+The same site runs as a Telegram Mini App: customers open the bot, tap the menu
+button and order without leaving Telegram. Inside Telegram the app hides
+Telegram's loader, opens full height, uses Telegram's own Back button, fills
+the checkout name from the Telegram account and offers **ប្រើលេខ Telegram**
+to share the phone number. In a normal browser nothing changes
+(`src/lib/telegramWebApp.ts`).
+
+1. Deploy to Vercel first: Telegram only opens public `https://` addresses.
+2. Use the bot from the next section (or a separate one), with `TELEGRAM_BOT_TOKEN` in `.env.local`.
+3. Run once: `npm run tg:miniapp -- https://your-app.vercel.app`
+   It sets the bot's menu button (**🛒 កុម្ម៉ង់ចាបហួយ**) to open the shop and prints `https://t.me/<bot>`.
+4. Optional, for a direct link like `https://t.me/<bot>/shop` you can share or put on a poster:
+   in **@BotFather** send `/newapp`, choose the bot, and give the same URL and the short name `shop`.
+
+The back office also works inside the Mini App at `/admin`.
+
 ## Low-stock alerts on Telegram
 
 When a product's stock drops to or below its alert threshold (កម្រិតជូនដំណឹង), the

@@ -58,3 +58,59 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------------------------------
+   Telegram Mini App theme
+   Only inside Telegram: initTelegramMiniApp() adds .tg-mini-app to <html>,
+   and the Telegram SDK sets the --tg-theme-* variables (light or dark,
+   following the user's Telegram). Each var() has our normal colour as a
+   fallback, so a missing Telegram colour never leaves the page unstyled.
+   In a normal browser none of this applies.
+   ------------------------------------------------------------------------ */
+html.tg-mini-app {
+  /* Background of the page, and of cards on top of it */
+  --color-page: var(--tg-theme-secondary-bg-color, var(--tg-theme-bg-color, #F3F3F3));
+  --tg-surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #FFFFFF));
+
+  /* Text */
+  --color-ink: var(--tg-theme-text-color, #1F2328);
+  --color-ink-2: var(--tg-theme-subtitle-text-color, var(--tg-theme-hint-color, #555B66));
+  --color-muted: var(--tg-theme-hint-color, #737373);
+  --color-faint: color-mix(in srgb, var(--color-muted) 70%, transparent);
+
+  /* Buttons: Telegram's button colour. Delete these 4 lines to keep the green brand. */
+  --color-brand: var(--tg-theme-button-color, #7FBA00);
+  --color-brand-hover: color-mix(in srgb, var(--color-brand) 85%, #000);
+  --color-brand-deep: var(--tg-theme-link-color, #3F6100);
+  --tg-on-brand: var(--tg-theme-button-text-color, #1F2328);
+
+  /* Borders and soft fills: a little of the text colour, so they show in light and dark */
+  --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --color-line-strong: color-mix(in srgb, var(--color-ink) 25%, transparent);
+  --color-soft: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --color-tag: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+/* White cards and focused inputs use the Telegram card colour (dark in dark mode) */
+.tg-mini-app .bg-white,
+.tg-mini-app .focus\:bg-white:focus {
+  background-color: var(--tg-surface);
+}
+
+/* Text on buttons: Telegram's button text colour */
+.tg-mini-app .bg-brand,
+.tg-mini-app .hover\:bg-brand:hover {
+  color: var(--tg-on-brand);
+}
+
+/* Dark "ink" buttons turn light in dark mode, so their text takes the card colour */
+.tg-mini-app .bg-ink,
+.tg-mini-app .hover\:bg-ink:hover {
+  color: var(--tg-surface);
+}
+
+/* Things Telegram already provides (MainButton) or that don't fit a Mini App */
+.tg-mini-app .tg-hide {
+  display: none !important;
+}

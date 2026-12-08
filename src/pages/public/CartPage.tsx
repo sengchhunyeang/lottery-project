@@ -1,11 +1,12 @@
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { Link } from '../../lib/router';
+import { Link, useRouter } from '../../lib/router';
 import { useStore } from '../../context/StoreContext';
 import { PublicLayout } from '../../components/PublicLayout';
 import { ImageWithFallback } from '../../components/ImageWithFallback';
 import { calculateCartTotals, formatMoney } from '../../utils/commerce';
 
 export function CartPage() {
+  const { navigate } = useRouter();
   const { cart, products, settings, updateCartQuantity, removeFromCart, clearCart } = useStore();
   const productMap = new Map(products.map((p) => [p.id, p]));
   const totals = calculateCartTotals(cart, products, settings);
@@ -18,8 +19,17 @@ export function CartPage() {
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
 
+  // Telegram: the bottom MainButton takes the place of the "continue" button below.
+  const mainButton =
+    detailedItems.length > 0
+      ? {
+          text: `បន្តទៅបង់ប្រាក់ · ${formatMoney(totals.totalKhr, settings.currency, settings.exchangeRate)}`,
+          onClick: () => navigate('/checkout'),
+        }
+      : null;
+
   return (
-    <PublicLayout>
+    <PublicLayout mainButton={mainButton}>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-line">
           <div>
@@ -171,7 +181,7 @@ export function CartPage() {
 
               <Link
                 to="/checkout"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
+                className="tg-hide w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors"
               >
                 <span>បន្តទៅបង់ប្រាក់ / បញ្ជាក់</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Link, useRouter } from '../../lib/router';
 import { useStore } from '../../context/StoreContext';
 import { PublicLayout } from '../../components/PublicLayout';
 import type { PaymentMethod } from '../../types';
+import { canRequestTelegramPhone, requestTelegramPhone, telegramUserName } from '../../lib/telegramWebApp';
 import {
   calculateCartTotals,
   formatMoney,
@@ -17,12 +18,14 @@ export function CheckoutPage() {
   const { cart, products, settings, placeOrder } = useStore();
 
   const [submitting, setSubmitting] = useState(false);
-  const [customerName, setCustomerName] = useState('');
+  // Opened from the Telegram bot: start with the Telegram account's name.
+  const [customerName, setCustomerName] = useState(() => telegramUserName());
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [note, setNote] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [errors, setErrors] = useState<CheckoutValidationErrors>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
   const productMap = new Map(products.map((p) => [p.id, p]));
   const totals = calculateCartTotals(cart, products, settings);
@@ -70,8 +73,15 @@ export function CheckoutPage() {
     }
   };
 
+  // Telegram: the bottom MainButton submits the form (same checks as the button below).
+  const mainButton = {
+    text: `បញ្ជាក់ការបញ្ជាទិញ · ${formatMoney(totals.totalKhr, settings.currency, settings.exchangeRate)}`,
+    onClick: () => formRef.current?.requestSubmit(),
+    loading: submitting,
+  };
+
   return (
-    <PublicLayout>
+    <PublicLayout mainButton={mainButton}>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         <div className="mb-6">
           <Link
@@ -85,7 +95,7 @@ export function CheckoutPage() {
 
         <h1 className="text-3xl font-bold text-ink mb-8">បង់ប្រាក់ និងបញ្ជាក់ការបញ្ជាទិញ</h1>
 
-        <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Customer & Payment Form */}
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-white border border-line rounded-2xl p-6 sm:p-8 space-y-5">
@@ -115,9 +125,23 @@ export function CheckoutPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="checkout-phone" className="block text-sm font-medium text-ink">
-                    លេខទូរស័ព្ទ *
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="checkout-phone" className="block text-sm font-medium text-ink">
+                      លេខទូរស័ព្ទ *
+                    </label>
+                    {canRequestTelegramPhone() && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const phone = await requestTelegramPhone();
+                          if (phone) setCustomerPhone(phone);
+                        }}
+                        className="text-xs font-semibold text-brand-deep hover:underline"
+                      >
+                        ប្រើលេខ Telegram
+                      </button>
+                    )}
+                  </div>
                   <input
                     id="checkout-phone"
                     type="tel"
@@ -257,7 +281,7 @@ export function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors disabled:opacity-60 disabled:cursor-wait"
+              className="tg-hide w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-ink bg-brand hover:bg-brand-hover rounded-lg transition-colors disabled:opacity-60 disabled:cursor-wait"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>{submitting ? 'កំពុងបញ្ជាទិញ...' : 'បញ្ជាក់ការបញ្ជាទិញ'}</span>

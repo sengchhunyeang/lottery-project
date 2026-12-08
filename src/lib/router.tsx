@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { syncTelegramBackButton } from './telegramWebApp';
 
 interface RouterContextValue {
   pathname: string;
@@ -38,6 +39,18 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
     setLocationState({ pathname: nextPath, search: nextSearch });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
+
+  // Inside Telegram: native Back button on every page but home. A page opened
+  // directly (no history of its own) goes back to home instead.
+  const atHome = locationState.pathname === '/' || locationState.pathname === '';
+  useEffect(
+    () =>
+      syncTelegramBackButton(!atHome, () => {
+        if (window.history.length > 1) window.history.back();
+        else navigate('/', { replace: true });
+      }),
+    [atHome, navigate]
+  );
 
   const value = useMemo<RouterContextValue>(() => ({
     pathname: locationState.pathname,
