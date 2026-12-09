@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#7FBA00" />
+    <title>គ្មានអ៊ីនធឺណិត — ចាបហួយ ភ្នំពេញ</title>
+    <!-- Shown by sw.js when a page is opened without internet. Everything is
+         inline (no external CSS/fonts) so it works fully offline. -->
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        font-family: "Khmer OS Battambang", "Battambang", "Khmer UI", "Khmer OS", Arial, sans-serif;
+        background: #F3F3F3;
+        color: #1F2328;
+        line-height: 1.7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+                 max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      }
+      main { max-width: 360px; text-align: center; }
+      img { width: 88px; height: 88px; border-radius: 20px; }
+      h1 { font-size: 1.35rem; margin: 20px 0 8px; }
+      p { color: #555B66; margin: 0 0 24px; }
+      button {
+        font: inherit;
+        font-weight: 700;
+        min-height: 48px;
+        width: 100%;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: #7FBA00;
+        color: #1F2328;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:active { background: #6FA300; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1>គ្មានអ៊ីនធឺណិតទេ</h1>
+      <p>សូមពិនិត្យ Wi‑Fi ឬ data រួចព្យាយាមម្តងទៀត។ ការកុម្ម៉ង់ត្រូវការអ៊ីនធឺណិត ដើម្បីឲ្យតម្លៃ និងស្តុកត្រឹមត្រូវ។</p>
+      <button type="button" onclick="location.reload()">ព្យាយាមម្តងទៀត</button>
+    </main>
+    <script>
+      // Come back by itself as soon as the connection returns.
+      window.addEventListener('online', () => location.reload());
+    </script>
+  </body>
+</html>

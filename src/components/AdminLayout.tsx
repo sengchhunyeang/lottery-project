@@ -187,7 +187,7 @@ export function AdminLayout({ title, breadcrumb, action, children }: AdminLayout
 
       {/* Toast notifications */}
       {toasts.length > 0 && (
-        <div aria-live="polite" className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm">
+        <div aria-live="polite" className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-50 flex flex-col gap-2 max-w-sm">
           {toasts.map((t) => (
             <div
               key={t.id}

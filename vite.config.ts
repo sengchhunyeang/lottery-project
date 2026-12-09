@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {createHash} from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
@@ -50,6 +51,36 @@ function vercelApiDev(): Plugin {
   };
 }
 
+// Build only: fills VERSION and BUILD_ASSETS in dist/sw.js (copied from
+// public/sw.js) with this build's hashed JS/CSS files. Each build gets a new
+// VERSION, so phones download the new files and delete the old cache.
+function pwaPrecache(): Plugin {
+  let assets: string[] = [];
+  return {
+    name: 'pwa-precache',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      assets = Object.keys(bundle)
+        .filter((file) => file !== 'index.html' && !file.endsWith('.map'))
+        .map((file) => `/${file}`)
+        .sort();
+    },
+    closeBundle(error?: Error) {
+      if (error) return;
+      const swFile = path.resolve(__dirname, 'dist', 'sw.js');
+      if (!fs.existsSync(swFile)) return;
+      const source = fs.readFileSync(swFile, 'utf8');
+      const version = createHash('sha256').update(source).update(assets.join('\n')).digest('hex').slice(0, 10);
+      fs.writeFileSync(
+        swFile,
+        source
+          .replace("const VERSION = 'dev';", `const VERSION = '${version}';`)
+          .replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(assets)};`)
+      );
+    },
+  };
+}
+
 export default defineConfig(({mode}) => {
   for (const [key, value] of Object.entries(loadEnv(mode, __dirname, ''))) {
     process.env[key] ??= value;
@@ -59,6 +90,7 @@ export default defineConfig(({mode}) => {
       react(),
       tailwindcss(),
       vercelApiDev(),
+      pwaPrecache(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

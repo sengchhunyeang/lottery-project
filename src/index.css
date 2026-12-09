@@ -45,6 +45,22 @@
     cursor: pointer;
   }
 
+  /* PWA on phones: no double-tap zoom delay on buttons and links */
+  button,
+  a[href],
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* PWA: index.html uses viewport-fit=cover, so keep content clear of the
+     notch (landscape) and the iPhone home bar. Each value is 0 on phones
+     without them. */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { Link, useRouter } from '../lib/router';
+import { PwaInstallBar } from './PwaInstallBar';
 import { useStore } from '../context/StoreContext';
 import { calculateCartTotals, formatMoney } from '../utils/commerce';
 import { type MainButtonConfig, useTelegramMainButton } from '../lib/useTelegramMainButton';
@@ -44,6 +45,9 @@ export function PublicLayout({ children, mainButton }: PublicLayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-page text-ink">
+      {/* PWA: "Install App" bar (phone) / QR code (computer), above the header */}
+      <PwaInstallBar />
+
       {/* Strict 3-zone Top Bar Contract */}
       <header className="sticky top-0 z-40 bg-page/95 backdrop-blur border-b border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
@@ -181,7 +185,7 @@ export function PublicLayout({ children, mainButton }: PublicLayoutProps) {
       {toasts.length > 0 && (
         <div
           aria-live="polite"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-2 sm:max-w-sm"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] sm:right-5 z-50 flex flex-col items-end gap-2 sm:max-w-sm"
         >
           {toasts.map((t) => (
             <div
