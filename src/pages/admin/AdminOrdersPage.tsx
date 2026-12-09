@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Download, Loader2, Search } from 'lucide-react';
+import { exportOrdersExcel } from '../../lib/exportOrdersExcel';
 import { Link } from '../../lib/router';
 import { useStore } from '../../context/StoreContext';
 import { AdminLayout } from '../../components/AdminLayout';
@@ -20,9 +21,10 @@ const STATUS_TABS: { id: 'all' | OrderStatus; label: string }[] = [
 ];
 
 export function AdminOrdersPage() {
-  const { orders, settings } = useStore();
+  const { orders, settings, notify } = useStore();
   const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
   const [search, setSearch] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -36,8 +38,41 @@ export function AdminOrdersPage() {
     });
   }, [orders, statusFilter, search]);
 
+  const handleExport = async () => {
+    if (filtered.length === 0 || exporting) return;
+    setExporting(true);
+    try {
+      const label = STATUS_TABS.find((t) => t.id === statusFilter)?.label ?? '';
+      await exportOrdersExcel(filtered, search.trim() ? `${label} · ស្វែងរក "${search.trim()}"` : label);
+      notify(`បានទាញយក Excel (${filtered.length} ការបញ្ជាទិញ)`);
+    } catch (err) {
+      console.error(err);
+      notify('ទាញយក Excel មិនបានសម្រេច', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
-    <AdminLayout title="បញ្ជីការបញ្ជាទិញ" breadcrumb="ការបញ្ជាទិញ">
+    <AdminLayout
+      title="បញ្ជីការបញ្ជាទិញ"
+      breadcrumb="ការបញ្ជាទិញ"
+      action={
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={filtered.length === 0 || exporting}
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-ink hover:bg-brand hover:text-ink rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:pointer-events-none"
+        >
+          {exporting ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
+          <span>ទាញយក Excel</span>
+        </button>
+      }
+    >
       <div className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-1 p-1 bg-hover rounded-lg overflow-x-auto w-fit max-w-full">
