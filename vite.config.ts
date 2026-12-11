@@ -17,7 +17,8 @@ function vercelApiDev(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
-        const match = /^\/api\/(.+)$/.exec(url.pathname);
+        const match =
+          /^\/api\/(.+)$/.exec(url.pathname) ?? /^\/(sitemap\.xml|robots\.txt)$/.exec(url.pathname);
         if (!match) return next();
         url.searchParams.set('__path', match[1]);
         const file = path.resolve(__dirname, 'api', 'main.ts');
@@ -47,6 +48,37 @@ function vercelApiDev(): Plugin {
           res.end(String(err));
         }
       });
+    },
+  };
+}
+
+// SEO: adds the Google Search Console ownership tag when
+// GOOGLE_SITE_VERIFICATION is set (the code from Search Console → Settings →
+// Ownership verification → HTML tag, i.e. the content="..." value), and the
+// canonical address / social image when SITE_URL is set. Both are read at
+// build time, so after changing them in Vercel, redeploy.
+function seoHead(env: Record<string, string>): Plugin {
+  return {
+    name: 'seo-head',
+    transformIndexHtml() {
+      const tags: {tag: string; attrs: Record<string, string>; injectTo: 'head'}[] = [];
+      const verification = env.GOOGLE_SITE_VERIFICATION?.trim();
+      if (verification) {
+        tags.push({tag: 'meta', attrs: {name: 'google-site-verification', content: verification}, injectTo: 'head'});
+      }
+      const site = env.SITE_URL?.trim().replace(/\/+$/, '');
+      if (site) {
+        tags.push(
+          {tag: 'link', attrs: {rel: 'canonical', href: `${site}/`}, injectTo: 'head'},
+          {tag: 'meta', attrs: {property: 'og:url', content: `${site}/`}, injectTo: 'head'},
+          {
+            tag: 'meta',
+            attrs: {property: 'og:image', content: `${site}/src/assets/images/hero_chap_houy_grill_1796220414067.jpg`},
+            injectTo: 'head',
+          }
+        );
+      }
+      return tags;
     },
   };
 }
@@ -90,6 +122,7 @@ export default defineConfig(({mode}) => {
       react(),
       tailwindcss(),
       vercelApiDev(),
+      seoHead(process.env as Record<string, string>),
       pwaPrecache(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
@@ -110,6 +143,9 @@ export default defineConfig(({mode}) => {
         },
       },
     ],
+    // SITE_URL (canonical address, e.g. https://chaphouy.com) is public, so the
+    // browser code may read it as import.meta.env.SITE_URL (src/lib/seo.ts).
+    envPrefix: ['VITE_', 'SITE_URL'],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

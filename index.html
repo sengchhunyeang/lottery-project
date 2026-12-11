@@ -14,10 +14,16 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="ចាបហួយ" />
-    <title>ចាបហួយ ភ្នំពេញ — ប្រព័ន្ធគ្រប់គ្រងការលក់ចាបហួយ</title>
-    <meta name="description" content="ប្រព័ន្ធលក់ចាបហួយអនឡាញ និងគ្រប់គ្រងស្តុក ការបញ្ជាទិញ ចំណាយ និងរបាយការណ៍លក់ពេញលេញសម្រាប់ហាងចាបហួយ។" />
-    <meta property="og:title" content="ចាបហួយ ភ្នំពេញ — ប្រព័ន្ធគ្រប់គ្រងការលក់ចាបហួយ" />
-    <meta property="og:description" content="ប្រព័ន្ធលក់ចាបហួយអនឡាញ និងគ្រប់គ្រងស្តុក ការបញ្ជាទិញ ចំណាយ និងរបាយការណ៍លក់ពេញលេញសម្រាប់ហាងចាបហួយ។" />
+    <!-- SEO defaults. Each page replaces these after it loads (src/lib/seo.ts);
+         vite.config.ts adds canonical, og:image and the Google Search Console
+         tag at build time from SITE_URL / GOOGLE_SITE_VERIFICATION. -->
+    <title>ចាបហួយ ភ្នំពេញ — ចាបអាំង ចាបចៀន កុម្ម៉ង់អនឡាញ ដឹកដល់ផ្ទះ</title>
+    <meta name="description" content="ចាបអាំងធ្យូងក្ដៅ ចាបចៀនស្រួយ និងគ្រឿងជ្រលក់រូបមន្តដើម។ កុម្ម៉ង់ចាបហួយអនឡាញនៅភ្នំពេញ ដឹកជញ្ជូនដល់ផ្ទះ បង់ប្រាក់ពេលទទួល ឬ ABA KHQR។" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:site_name" content="ចាបហួយ ភ្នំពេញ" />
+    <meta property="og:locale" content="km_KH" />
+    <meta property="og:title" content="ចាបហួយ ភ្នំពេញ — ចាបអាំង ចាបចៀន កុម្ម៉ង់អនឡាញ ដឹកដល់ផ្ទះ" />
+    <meta property="og:description" content="ចាបអាំងធ្យូងក្ដៅ ចាបចៀនស្រួយ និងគ្រឿងជ្រលក់រូបមន្តដើម។ កុម្ម៉ង់ចាបហួយអនឡាញនៅភ្នំពេញ ដឹកជញ្ជូនដល់ផ្ទះ។" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,6 +35,11 @@
   </head>
   <body class="bg-page text-ink antialiased selection:bg-brand/25 selection:text-ink">
     <div id="root"></div>
+    <noscript>
+      <h1>ចាបហួយ ភ្នំពេញ — ចាបអាំង ចាបចៀន កុម្ម៉ង់អនឡាញ ដឹកដល់ផ្ទះ</h1>
+      <p>ចាបអាំងធ្យូងក្ដៅ ចាបចៀនស្រួយ និងគ្រឿងជ្រលក់រូបមន្តដើម។ សូមបើក JavaScript ដើម្បីកុម្ម៉ង់។</p>
+      <p><a href="/products">បញ្ជីចាបហួយ</a> · <a href="/about">អំពីយើង</a> · <a href="/contact">ទំនាក់ទំនង</a></p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

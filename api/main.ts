@@ -1,6 +1,7 @@
 // The whole API as one Vercel Function. vercel.json rewrites /api/<path> to
 // /api/main?__path=<path>; the Vite dev server does the same (vite.config.ts).
 //
+// SEO:     GET  sitemap.xml | robots.txt (vercel.json maps /sitemap.xml, /robots.txt here)
 // Public:  GET  health | bootstrap | orders/track?code= | file?key=
 // Cron:    GET  cron/daily-report (Bearer CRON_SECRET)
 //          POST orders | inquiries | auth/login | auth/logout
@@ -15,12 +16,15 @@ import * as cat from './_lib/routes/catalog.js';
 import * as files from './_lib/routes/files.js';
 import * as notify from './_lib/routes/notify.js';
 import * as orders from './_lib/routes/orders.js';
+import * as seo from './_lib/routes/seo.js';
 
 type Handler = (request: Request, id: string) => Promise<Response>;
 
 // [method, path pattern (":id" = one segment), handler]
 const ROUTES: [string, string, Handler][] = [
   ['GET', 'health', () => files.health()],
+  ['GET', 'sitemap.xml', (r) => seo.sitemap(r)],
+  ['GET', 'robots.txt', (r) => seo.robots(r)],
   ['GET', 'bootstrap', (r) => bo.bootstrap(r)],
   ['GET', 'file', (r) => files.file(r)],
   ['POST', 'upload', (r) => files.upload(r)],

@@ -1,6 +1,7 @@
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { matchPath, RouterProvider, useRouter } from './lib/router';
+import { useRouteSeo } from './lib/seo';
 
 // Public pages
 import { HomePage } from './pages/public/HomePage';
@@ -35,6 +36,7 @@ import { ErrorPage } from './pages/system/ErrorPage';
 function AppRoutes() {
   const { pathname } = useRouter();
   const { adminSession, ready } = useStore();
+  useRouteSeo();
 
   // 1. Public Routes
   if (pathname === '/' || pathname === '') return <HomePage />;

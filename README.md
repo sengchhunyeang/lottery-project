@@ -73,3 +73,29 @@ with a short summary as its caption. Sheets: **សង្ខេប** (today's KPI
 **ចំណាយ ៧ ថ្ងៃ** and **ស្តុក**. Built with `exceljs` in `api/_lib/reportExcel.ts`. Set `CRON_SECRET` in Vercel to any long
 random string: Vercel sends it with each cron call, and the endpoint refuses calls without it.
 **📊 ផ្ញើរបាយការណ៍ឥឡូវ** on the settings page sends the same report immediately.
+
+## SEO & Google Search Console
+
+Each public page sets its own title, description, canonical link, Open Graph
+tags and schema.org JSON-LD (`src/lib/seo.ts`): **Restaurant** + **WebSite** on
+the home page, **Product** (price in KHR, in/out of stock) + **BreadcrumbList**
+on each product, and an **ItemList** of the menu. Cart, checkout, order pages,
+order tracking, `/admin` and 404 pages are `noindex`.
+
+`/sitemap.xml` and `/robots.txt` are built live from the menu
+(`api/_lib/routes/seo.ts`), so a new product shows up in the sitemap without a
+redeploy.
+
+### Connect Google Search Console
+1. **Vercel → Settings → Environment Variables:** set `SITE_URL` to the one
+   address you want in Google, e.g. `https://your-app.vercel.app` (no trailing slash).
+2. In [Search Console](https://search.google.com/search-console) choose
+   **Add property → URL prefix**, enter the same address, pick **HTML tag** and
+   copy only the `content="..."` value.
+3. Set it in Vercel as `GOOGLE_SITE_VERIFICATION`, then **redeploy** (both
+   values are read at build time).
+4. Press **Verify** in Search Console.
+5. **Sitemaps → Add a new sitemap:** enter `sitemap.xml` and submit.
+6. Optional: **URL inspection** on the home page and a product page → **Request indexing**.
+
+With your own domain you can instead add a **Domain** property and verify it with a DNS TXT record.

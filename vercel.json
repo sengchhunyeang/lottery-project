@@ -2,7 +2,12 @@
   "crons": [
     { "path": "/api/cron/daily-report", "schedule": "0 10 * * *" }
   ],
+  "headers": [
+    { "source": "/admin(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ],
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/main?__path=sitemap.xml" },
+    { "source": "/robots.txt", "destination": "/api/main?__path=robots.txt" },
     { "source": "/api/:path*", "destination": "/api/main?__path=:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
