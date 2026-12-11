@@ -102,3 +102,13 @@ export const POST = handle;
 export const PUT = handle;
 export const PATCH = handle;
 export const DELETE = handle;
+
+// HEAD (crawlers and link checkers asking only for headers): answer as the
+// GET route would, without the body. Only for the public SEO files, so a
+// HEAD never runs a database-heavy route like bootstrap.
+const HEAD_PATHS = new Set(['sitemap.xml', 'robots.txt', 'health']);
+export async function HEAD(request: Request): Promise<Response> {
+  if (!HEAD_PATHS.has(routePath(request))) return new Response(null, { status: 405, headers: { allow: 'GET' } });
+  const res = await handle(new Request(request.url, { method: 'GET', headers: request.headers }));
+  return new Response(null, { status: res.status, headers: res.headers });
+}
